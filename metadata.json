@@ -1,0 +1,6 @@
+{
+  "name": "Juthoor — Cross-Language Arabic Learning & Flutter Studio",
+  "description": "Cross-language Arabic learning application and production Flutter (Dart) codebase with native cognate bridges (Urdu, Turkish, French, English), RTL support, gamified skill tree, Kalaam-style tri-literal root explorer, and Gemini AI roleplay and pronunciation grading.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
