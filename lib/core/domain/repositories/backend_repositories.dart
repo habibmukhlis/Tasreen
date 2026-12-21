@@ -44,8 +44,10 @@ abstract class UserStateRepository {
   List<FsrsCardState> getCardsForUser(String userId, {String? registerId});
   void upsertCard(FsrsCardState card);
   void appendReviewLog(FsrsReviewLogEntry log);
+  void markReviewLogSynced(String logId);
   List<FsrsReviewLogEntry> getReviewLogsForUser(String userId);
   void appendXpEntry(XpLedgerEntry entry);
+  void markXpEntrySynced(String entryId);
   List<XpLedgerEntry> getXpEntriesForUser(String userId);
   int getTotalXp(String userId);
   List<UserQuestProgress> getQuestsForUser(String userId);
@@ -295,12 +297,28 @@ class InMemoryBackendStore
   }
 
   @override
+  void markReviewLogSynced(String logId) {
+    final existing = _reviewLogs[logId];
+    if (existing != null && !existing.isSynced) {
+      _reviewLogs[logId] = existing.copyWith(isSynced: true);
+    }
+  }
+
+  @override
   List<FsrsReviewLogEntry> getReviewLogsForUser(String userId) =>
       _reviewLogs.values.where((l) => l.userId == userId).toList();
 
   @override
   void appendXpEntry(XpLedgerEntry entry) {
     _xpLedger.putIfAbsent(entry.id, () => entry);
+  }
+
+  @override
+  void markXpEntrySynced(String entryId) {
+    final existing = _xpLedger[entryId];
+    if (existing != null && !existing.isSynced) {
+      _xpLedger[entryId] = existing.copyWith(isSynced: true);
+    }
   }
 
   @override

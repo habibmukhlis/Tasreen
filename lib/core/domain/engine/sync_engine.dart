@@ -37,11 +37,15 @@ class SyncEngine {
     for (final card in batch.dirtyCards) {
       userState.upsertCard(card.copyWith(isSynced: true));
     }
+    for (final log in batch.dirtyLogs) {
+      userState.markReviewLogSynced(log.logId);
+    }
+    for (final entry in batch.dirtyXp) {
+      userState.markXpEntrySynced(entry.id);
+    }
     for (final quest in batch.dirtyQuests) {
       userState.upsertQuest(quest.copyWith(isSynced: true));
     }
-    // Note: review logs and XP ledger entries are immutable append-only rows.
-    // Callers using persistent Drift storage should execute UPDATE ... SET is_synced = 1.
   }
 
   bool _winsLww({
