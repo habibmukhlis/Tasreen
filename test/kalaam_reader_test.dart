@@ -2,10 +2,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
-import 'package:arabic/core/database/app_database.dart';
-import 'package:arabic/core/theme/app_theme.dart';
-import 'package:arabic/features/kalaam_reader/presentation/kalaam_reader_view.dart';
-import 'package:arabic/models/arabic_models.dart';
+import 'package:tarseen/core/database/app_database.dart';
+import 'package:tarseen/core/theme/app_theme.dart';
+import 'package:tarseen/features/kalaam_reader/presentation/kalaam_reader_view.dart';
+import 'package:tarseen/models/arabic_models.dart';
 
 void main() {
   late AppDatabase db;
@@ -34,14 +34,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Urdu title should be visible
       expect(find.text('بغداد میں عالم'), findsOneWidget);
-
-      // FSRS retrievability slider and badges should be present
       expect(find.textContaining('Stage 2: Diglot Weave'), findsOneWidget);
       expect(find.text('R(t) = 75%'), findsOneWidget);
 
-      // Swapped Arabic words in context within RichText
       bool foundArabicSpans = false;
       for (final element in tester.elementList(find.byType(RichText))) {
         final richText = element.widget as RichText;
@@ -68,7 +64,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Find TextSpan for the Arabic token and trigger its onTap
       TextSpan? targetSpan;
       for (final element in tester.elementList(find.byType(RichText))) {
         final richText = element.widget as RichText;
@@ -87,20 +82,17 @@ void main() {
       (targetSpan!.recognizer as TapGestureRecognizer).onTap!();
       await tester.pumpAndSettle();
 
-      // Verify inspector modal displays root and shared cognate details
       expect(find.textContaining('Tri-Literal Root: [ ك-ت-ب ]'), findsOneWidget);
       expect(find.textContaining('Shared Cognate (UR):'), findsOneWidget);
       expect(find.text('Got it'), findsOneWidget);
 
-      // Dismiss modal
       await tester.tap(find.text('Got it'));
       await tester.pumpAndSettle();
 
       expect(find.text('Got it'), findsNothing);
     });
 
-    testWidgets('Adapts content dynamically across all 5 bridge languages', (tester) async {
-      // English
+    testWidgets('Adapts content dynamically across bridge languages', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme(),
@@ -115,7 +107,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('The Scholar in Baghdad'), findsOneWidget);
 
-      // Turkish
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme(),
@@ -130,7 +121,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text("Bağdat'taki Âlim"), findsOneWidget);
 
-      // Persian
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme(),
@@ -145,7 +135,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('دانشمند در بغداد'), findsOneWidget);
 
-      // Pashto
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme(),

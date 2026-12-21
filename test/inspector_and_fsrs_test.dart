@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/native.dart';
-import 'package:arabic/core/database/app_database.dart';
-import 'package:arabic/core/providers/inspector_provider.dart';
-import 'package:arabic/core/router/adaptive_app_shell.dart';
-import 'package:arabic/core/theme/app_theme.dart';
-import 'package:arabic/features/kalaam_reader/presentation/kalaam_reader_view.dart';
-import 'package:arabic/models/arabic_models.dart';
+import 'package:tarseen/core/database/app_database.dart';
+import 'package:tarseen/core/providers/inspector_provider.dart';
+import 'package:tarseen/core/router/adaptive_app_shell.dart';
+import 'package:tarseen/core/theme/app_theme.dart';
+import 'package:tarseen/features/kalaam_reader/presentation/kalaam_reader_view.dart';
+import 'package:tarseen/models/arabic_models.dart';
 
 void main() {
   late AppDatabase db;
@@ -57,13 +57,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Initial Pane 3 shows default root (ك · ت · ب) and default wazn (مَفْعَل)
       expect(find.text('Live Root & Wazn Inspector'), findsOneWidget);
       expect(find.text('Active Root Core'), findsOneWidget);
       expect(find.text('ك · ت · ب'), findsOneWidget);
       expect(find.text('مَفْعَل'), findsOneWidget);
 
-      // Find token span for 'العَالِمُ' (root: ع-ل-م, pattern: فَاعِل)
       TextSpan? alimSpan;
       for (final element in tester.elementList(find.byType(RichText))) {
         final richText = element.widget as RichText;
@@ -82,17 +80,13 @@ void main() {
       (alimSpan!.recognizer as TapGestureRecognizer).onTap!();
       await tester.pumpAndSettle();
 
-      // Verify inspectorSelectionProvider updated
       final updatedState = container.read(inspectorSelectionProvider);
       expect(updatedState.root?.rootLetters, equals('ع-ل-م'));
       expect(updatedState.pattern?.patternNameArabic, equals('فَاعِل'));
       expect(updatedState.rootDerivatives.isNotEmpty, isTrue);
 
-      // Verify Pane 3 in AdaptiveAppShell updated dynamically
       expect(find.text('ع · ل · م'), findsOneWidget);
       expect(find.text('فَاعِل'), findsOneWidget);
-
-      // Verify NO modal bottom sheet was shown on Expanded view
       expect(find.text('Got it'), findsNothing);
     });
 
@@ -130,7 +124,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Find token span for 'كِتَابًا'
       TextSpan? kitabSpan;
       for (final element in tester.elementList(find.byType(RichText))) {
         final richText = element.widget as RichText;
@@ -149,12 +142,10 @@ void main() {
       (kitabSpan!.recognizer as TapGestureRecognizer).onTap!();
       await tester.pumpAndSettle();
 
-      // Verify bottom sheet modal opened
       expect(find.textContaining('Tri-Literal Root: [ ك-ت-ب ]'), findsOneWidget);
       expect(find.textContaining('Shared Cognate (UR):'), findsOneWidget);
       expect(find.text('Got it'), findsOneWidget);
 
-      // Dismiss modal
       await tester.tap(find.text('Got it'));
       await tester.pumpAndSettle();
       expect(find.text('Got it'), findsNothing);
@@ -183,22 +174,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Initially in Simulation Mode
       expect(find.text('Simulation Mode'), findsOneWidget);
       expect(find.text('Live FSRS Mode'), findsOneWidget);
       expect(find.text('R(t) = 75%'), findsOneWidget);
       expect(find.byType(Slider), findsOneWidget);
 
-      // Toggle to Live FSRS mode
       await tester.tap(find.text('Live FSRS Mode'));
       await tester.pumpAndSettle();
 
-      // In Live FSRS mode, simulation slider is hidden and live engine card is shown
       expect(find.byType(Slider), findsNothing);
       expect(find.text('Live FSRS v5 Memory Engine Active'), findsOneWidget);
       expect(find.textContaining('Tokens are dynamically evaluated'), findsOneWidget);
 
-      // Toggle back to Simulation mode
       await tester.tap(find.text('Simulation Mode'));
       await tester.pumpAndSettle();
       expect(find.byType(Slider), findsOneWidget);
@@ -228,21 +215,17 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Level 1: The Scholar in Baghdad
       expect(find.text('The Scholar in Baghdad'), findsOneWidget);
       expect(find.text('Level 1: The Scholar in Baghdad'), findsOneWidget);
       expect(find.text('Level 2: Wisdom & Knowledge'), findsOneWidget);
       expect(find.text('Level 3: The Reading Circle'), findsOneWidget);
 
-      // Switch to Level 2
       await tester.ensureVisible(find.text('Level 2: Wisdom & Knowledge'));
       await tester.tap(find.text('Level 2: Wisdom & Knowledge'));
       await tester.pumpAndSettle();
 
-      // Headline and chip now match Level 2
       expect(find.text('Wisdom & Knowledge'), findsOneWidget);
 
-      // Check Level 2 specific tokens appear in RichText
       bool foundLevel2Tokens = false;
       for (final element in tester.elementList(find.byType(RichText))) {
         final richText = element.widget as RichText;
@@ -254,15 +237,12 @@ void main() {
       }
       expect(foundLevel2Tokens, isTrue);
 
-      // Switch to Level 3
       await tester.ensureVisible(find.text('Level 3: The Reading Circle'));
       await tester.tap(find.text('Level 3: The Reading Circle'));
       await tester.pumpAndSettle();
 
-      // Headline now matches Level 3
       expect(find.text('The Reading Circle'), findsOneWidget);
 
-      // Check Level 3 specific tokens appear in RichText
       bool foundLevel3Tokens = false;
       for (final element in tester.elementList(find.byType(RichText))) {
         final richText = element.widget as RichText;

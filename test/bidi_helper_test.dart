@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:arabic/core/localization/bidi_helper.dart';
+import 'package:tarseen/core/localization/bidi_helper.dart';
 
 void main() {
   group('BidiHelper Directionality Tests', () {
-    test('Identifies RTL bridge languages accurately', () {
+    test('Identifies RTL bridge languages accurately including Arabic and Dari', () {
+      expect(BidiHelper.isRtlBridgeLanguage('ar'), isTrue);
       expect(BidiHelper.isRtlBridgeLanguage('ur'), isTrue);
       expect(BidiHelper.isRtlBridgeLanguage('fa'), isTrue);
+      expect(BidiHelper.isRtlBridgeLanguage('prs'), isTrue);
       expect(BidiHelper.isRtlBridgeLanguage('ps'), isTrue);
 
       expect(BidiHelper.isRtlBridgeLanguage('en'), isFalse);
@@ -15,8 +17,10 @@ void main() {
     });
 
     test('Assigns correct TextDirection based on bridge language', () {
+      expect(BidiHelper.getTextDirection('ar'), equals(TextDirection.rtl));
       expect(BidiHelper.getTextDirection('ur'), equals(TextDirection.rtl));
       expect(BidiHelper.getTextDirection('fa'), equals(TextDirection.rtl));
+      expect(BidiHelper.getTextDirection('prs'), equals(TextDirection.rtl));
       expect(BidiHelper.getTextDirection('ps'), equals(TextDirection.rtl));
 
       expect(BidiHelper.getTextDirection('en'), equals(TextDirection.ltr));
@@ -36,63 +40,66 @@ void main() {
     test('Does not wrap RLI/PDI in RTL bridge languages to prevent redundant isolation', () {
       const arabicWord = 'كِتَاب';
 
-      final rtlUr = BidiHelper.isolateArabicSpan(arabicWord, bridgeLanguage: 'ur');
-      expect(rtlUr, equals('كِتَاب'));
-
-      final rtlFa = BidiHelper.isolateArabicSpan(arabicWord, bridgeLanguage: 'fa');
-      expect(rtlFa, equals('كِتَاب'));
-
-      final rtlPs = BidiHelper.isolateArabicSpan(arabicWord, bridgeLanguage: 'ps');
-      expect(rtlPs, equals('كِتَاب'));
+      expect(BidiHelper.isolateArabicSpan(arabicWord, bridgeLanguage: 'ur'), equals('كِتَاب'));
+      expect(BidiHelper.isolateArabicSpan(arabicWord, bridgeLanguage: 'fa'), equals('كِتَاب'));
+      expect(BidiHelper.isolateArabicSpan(arabicWord, bridgeLanguage: 'prs'), equals('كِتَاب'));
+      expect(BidiHelper.isolateArabicSpan(arabicWord, bridgeLanguage: 'ps'), equals('كِتَاب'));
+      expect(BidiHelper.isolateArabicSpan(arabicWord, bridgeLanguage: 'ar'), equals('كِتَاب'));
     });
 
-    test('Handles empty, whitespace, and already-isolated spans gracefully without redundant wrappers', () {
+    test('Generalized isolateTargetSpan handles RTL<->RTL and RTL->LTR pairs', () {
+      // Dari inside Arabic stays natural RTL without extra isolate markers
+      expect(
+        BidiHelper.isolateTargetSpan('مِی‌خَایُم', targetLanguage: 'prs', bridgeLanguage: 'ar'),
+        equals('مِی‌خَایُم'),
+      );
+      // Turkish inside Arabic wraps in LRI..PDI
+      expect(
+        BidiHelper.isolateTargetSpan('kitap', targetLanguage: 'tr', bridgeLanguage: 'ar'),
+        equals('\u2066kitap\u2069'),
+      );
+      // Pashto inside English wraps in RLI..PDI
+      expect(
+        BidiHelper.isolateTargetSpan('غْوَاړَم', targetLanguage: 'ps', bridgeLanguage: 'en'),
+        equals('\u2067غْوَاړَم\u2069'),
+      );
+    });
+
+    test('Handles empty, whitespace, and already-isolated spans gracefully', () {
       expect(BidiHelper.isolateArabicSpan('', bridgeLanguage: 'en'), equals(''));
       expect(BidiHelper.isolateArabicSpan('   ', bridgeLanguage: 'tr'), equals('   '));
 
       const alreadyIsolated = '\u2067كِتَاب\u2069';
-      expect(BidiHelper.isolateArabicSpan(alreadyIsolated, bridgeLanguage: 'en'), equals(alreadyIsolated));
+      expect(
+        BidiHelper.isolateArabicSpan(alreadyIsolated, bridgeLanguage: 'en'),
+        equals(alreadyIsolated),
+      );
     });
   });
 
   group('Tatweel Glyph-Shaping Helper Tests', () {
     test('Handles connecting letters in all 4 slot positions', () {
-      const letter = 'ك'; // Kaf connects on both sides
+      const letter = 'ك';
 
-      expect(
-        BidiHelper.formatSlotPreview(letter, SlotPosition.isolated),
-        equals('ك'),
-      );
-      expect(
-        BidiHelper.formatSlotPreview(letter, SlotPosition.initial),
-        equals('ك\u0640'),
-      );
-      expect(
-        BidiHelper.formatSlotPreview(letter, SlotPosition.medial),
-        equals('\u0640ك\u0640'),
-      );
-      expect(
-        BidiHelper.formatSlotPreview(letter, SlotPosition.finalPosition),
-        equals('\u0640ك'),
-      );
+      expect(BidiHelper.formatSlotPreview(letter, SlotPosition.isolated), equals('ك'));
+      expect(BidiHelper.formatSlotPreview(letter, SlotPosition.initial), equals('ك\u0640'));
+      expect(BidiHelper.formatSlotPreview(letter, SlotPosition.medial), equals('\u0640ك\u0640'));
+      expect(BidiHelper.formatSlotPreview(letter, SlotPosition.finalPosition), equals('\u0640ك'));
     });
 
     test('Handles non-connecting letters properly without trailing tatweel', () {
-      const alif = 'ا'; // Alif cannot connect to the following letter
-      const dal = 'د'; // Dal cannot connect to the following letter
-      const ra = 'ر'; // Ra cannot connect to the following letter
+      const alif = 'ا';
+      const dal = 'د';
+      const ra = 'ر';
 
-      // Alif
       expect(BidiHelper.formatSlotPreview(alif, SlotPosition.isolated), equals('ا'));
       expect(BidiHelper.formatSlotPreview(alif, SlotPosition.initial), equals('ا'));
       expect(BidiHelper.formatSlotPreview(alif, SlotPosition.medial), equals('\u0640ا'));
       expect(BidiHelper.formatSlotPreview(alif, SlotPosition.finalPosition), equals('\u0640ا'));
 
-      // Dal
       expect(BidiHelper.formatSlotPreview(dal, SlotPosition.initial), equals('د'));
       expect(BidiHelper.formatSlotPreview(dal, SlotPosition.medial), equals('\u0640د'));
 
-      // Ra
       expect(BidiHelper.formatSlotPreview(ra, SlotPosition.initial), equals('ر'));
       expect(BidiHelper.formatSlotPreview(ra, SlotPosition.finalPosition), equals('\u0640ر'));
     });

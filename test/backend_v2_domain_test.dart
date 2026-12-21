@@ -1,8 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:arabic/core/domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tarseen/core/database/seed/seed_v2_data.dart';
+import 'package:tarseen/core/domain/domain.dart';
 
 class _FakeSupabaseGateway implements SupabaseRestGateway {
   final Map<String, Map<String, Map<String, dynamic>>> tables = {};
@@ -85,6 +86,45 @@ void main() {
     });
   });
 
+  group('SeedV2Data multilingual integrity', () {
+    test('every seeded course and lesson builds cleanly with strict register isolation', () {
+      final store = InMemoryBackendStore()..loadFromJsonPack(SeedV2Data.toJsonPack());
+      final resolver = AudioResolver(curriculum: store, audioRepo: store);
+      final assembler = LessonAssembler(
+        curriculum: store,
+        userState: store,
+        audioResolver: resolver,
+      );
+
+      final courses = store.getCourses();
+      expect(courses.length, 6);
+
+      for (final course in courses) {
+        final units = store.getUnitsForCourse(course.id);
+        expect(units, isNotEmpty, reason: 'Course ${course.id} must have units');
+        for (final unit in units) {
+          final lessons = store.getLessonsForUnit(unit.id);
+          expect(lessons, isNotEmpty, reason: 'Unit ${unit.id} must have lessons');
+          for (final lesson in lessons) {
+            final session = assembler.buildLessonSession(
+              courseId: course.id,
+              lessonId: lesson.id,
+              userId: 'u_seed_check',
+              nowMs: 1000,
+              maxInjectedReviews: 0,
+            );
+            expect(session.steps, isNotEmpty);
+            for (final step in session.steps) {
+              for (final lex in step.lexemes) {
+                expect(lex.registerId, equals(course.targetRegisterId));
+              }
+            }
+          }
+        }
+      }
+    });
+  });
+
   group('Sample pack + LessonAssembler', () {
     late InMemoryBackendStore store;
     late AudioResolver audioResolver;
@@ -120,7 +160,6 @@ void main() {
         session.steps.first.bridgeGlosses['lex_ar_lev_maktab'],
         'دفتر / میز کار',
       );
-      // Quranic course stays completely separate.
       final qurSession = assembler.buildLessonSession(
         courseId: 'course_ar_qur_from_fa',
         lessonId: 'lesson_qur_fa_1',
@@ -135,7 +174,6 @@ void main() {
     });
 
     test('injects due FSRS reviews only from the active register', () {
-      // Due card in Quranic register should NOT bleed into Levantine lesson.
       store.upsertCard(
         const FsrsCardState(
           cardId: 'card_qur',
@@ -147,7 +185,6 @@ void main() {
           deviceId: 'dev_a',
         ),
       );
-      // Due card in Levantine register (not in lesson 1) SHOULD be injected.
       store.upsertCard(
         const FsrsCardState(
           cardId: 'card_lev_due',
@@ -167,7 +204,6 @@ void main() {
         nowMs: 1000,
       );
 
-      // lex_ar_lev_ktab is already covered by step_lev_1_weave, so verify no Quranic card leaks.
       final injected = session.steps.where((s) => s.isInjectedReview).toList();
       expect(
         injected.every((s) => s.lexemes.every((l) => l.registerId == 'ar-levantine')),
@@ -273,7 +309,6 @@ void main() {
       );
       expect(xpEntry.xpAmount, 30);
       expect(quests.single.status, 'completed');
-      // 30 lesson+bonus XP + 50 quest reward XP.
       expect(store.getTotalXp('u1'), 80);
     });
   });
@@ -378,7 +413,7 @@ void main() {
       expect(local.localPath, '/cache/aud_1.opus');
     });
 
-    test('pushes dirty batches, resolves LWW conflicts, and preserves localPath', () async {
+    test('pushes dirty batches once, resolves LWW conflicts, and preserves localPath', () async {
       final store = InMemoryBackendStore()..loadFromJsonPack(_loadSamplePack());
       final gateway = _FakeSupabaseGateway();
       final transport = SupabaseSyncTransport(gateway: gateway);
@@ -395,6 +430,17 @@ void main() {
           deviceId: 'dev_a',
         ),
       );
+      store.appendXpEntry(
+        const XpLedgerEntry(
+          id: 'xp_local_1',
+          userId: 'u1',
+          sourceType: 'lesson',
+          sourceId: 'lesson_lev_fa_1',
+          xpAmount: 20,
+          earnedAtMs: 1000,
+          deviceId: 'dev_a',
+        ),
+      );
       store.upsertAudioAsset(
         const AudioAssetRecord(
           id: 'aud_local',
@@ -408,7 +454,6 @@ void main() {
         ),
       );
 
-      // Remote has a newer card version and a verified audio asset without localPath.
       gateway.tables['audio_assets'] = {
         'aud_local': {
           'id': 'aud_local',
@@ -432,17 +477,26 @@ void main() {
       );
 
       expect(summary.pushedCards, 1);
+      expect(summary.pushedXp, 1);
       expect(summary.mergedAudioAssets, 1);
       expect(store.getLastPushedAtMs('u1'), 2000);
       expect(store.getLastPulledAtMs('u1'), 2000);
 
-      // Device-local cached path must be preserved even after remote metadata update.
       final asset = store.getAssetById('aud_local');
       expect(asset?.verifiedByHuman, isTrue);
       expect(asset?.localPath, '/local/maktab.opus');
       expect(asset?.durationMs, 1420);
 
-      // Incoming newer card overwrites older local card via LWW.
+      // Second sync has nothing dirty because cards and XP ledger were marked synced.
+      final second = await sync.syncOnce(
+        userId: 'u1',
+        deviceId: 'dev_a',
+        transport: transport,
+        nowMs: 2500,
+      );
+      expect(second.pushedCards, 0);
+      expect(second.pushedXp, 0);
+
       sync.mergeRemoteDelta(
         const SyncDelta(
           serverTimeMs: 3000,
@@ -453,7 +507,7 @@ void main() {
               lexemeId: 'lex_ar_lev_maktab',
               registerId: 'ar-levantine',
               stability: 9.0,
-              updatedAtMs: 2500,
+              updatedAtMs: 2800,
               deviceId: 'dev_b',
             ),
           ],
