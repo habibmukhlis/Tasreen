@@ -1,5 +1,5 @@
-name: arabic
-description: "Juthoor (جذور) — Cross-Language Arabic Learning App for Web, iOS, and Android with RTL & Gemini AI."
+name: tarseen
+description: "Tarseen (ترصين) — Multilingual, register-separated language learning app for Arabic (Quranic, MSA, Dialects), Persian, Dari, Pashto, Urdu, Turkish, and English."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -35,3 +35,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - content/packs/

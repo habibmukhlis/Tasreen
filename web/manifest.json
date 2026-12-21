@@ -1,11 +1,11 @@
 {
-    "name": "arabic",
-    "short_name": "arabic",
+    "name": "Tarseen",
+    "short_name": "Tarseen",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F2F9ED",
+    "theme_color": "#538900",
+    "description": "Tarseen (ترصين) — Multilingual, register-separated language learning platform.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
