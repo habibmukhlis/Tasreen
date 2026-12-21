@@ -7,8 +7,11 @@ voice adapters (Arabic, Persian, Dari, Pashto, Urdu, Turkish).
 
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
+
+_SAFE_PROFILE_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 
 
 def text_hash(vocalized_text: str) -> str:
@@ -16,10 +19,17 @@ def text_hash(vocalized_text: str) -> str:
 
 
 def build_manifest(lexemes_path: Path, voice_profile_id: str, out_path: Path) -> None:
+    if not _SAFE_PROFILE_RE.match(voice_profile_id) or ".." in voice_profile_id:
+        raise ValueError(f"Invalid voice_profile_id: {voice_profile_id!r}")
+
     lexemes = json.loads(lexemes_path.read_text(encoding="utf-8"))
     manifest = []
     for item in lexemes:
-        text = item.get("vocalized_form") or item["written_form"]
+        text = (item.get("vocalized_form") or item.get("written_form") or "").strip()
+        if not text:
+            raise ValueError(
+                f"Lexeme {item.get('id')!r} has empty vocalized_form and written_form"
+            )
         digest = text_hash(text)
         manifest.append({
             "lexeme_id": item["id"],

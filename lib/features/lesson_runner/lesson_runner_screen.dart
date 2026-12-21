@@ -35,10 +35,15 @@ class LessonRunnerScreen extends StatefulWidget {
 
 class _LessonRunnerScreenState extends State<LessonRunnerScreen> {
   int _index = 0;
-  final List<String> _picked = [];
+  final List<int> _pickedIndices = [];
   bool? _isCorrect;
 
   void _checkOrContinue() {
+    if (widget.steps.isEmpty) {
+      widget.onComplete();
+      return;
+    }
+
     final step = widget.steps[_index];
     if (_isCorrect != null) {
       if (_index + 1 >= widget.steps.length) {
@@ -47,7 +52,7 @@ class _LessonRunnerScreenState extends State<LessonRunnerScreen> {
       }
       setState(() {
         _index++;
-        _picked.clear();
+        _pickedIndices.clear();
         _isCorrect = null;
       });
       return;
@@ -56,15 +61,49 @@ class _LessonRunnerScreenState extends State<LessonRunnerScreen> {
     if (step is ConceptStep) {
       setState(() => _isCorrect = true);
     } else if (step is WordBankStep) {
-      final ok = _picked.length == step.answer.length &&
-          List.generate(_picked.length, (i) => _picked[i] == step.answer[i])
-              .every((e) => e);
+      final ok = _pickedIndices.length == step.answer.length &&
+          List.generate(
+            _pickedIndices.length,
+            (i) => step.bank[_pickedIndices[i]] == step.answer[i],
+          ).every((e) => e);
       setState(() => _isCorrect = ok);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (widget.steps.isEmpty) {
+      return Scaffold(
+        backgroundColor: ReviewColors.background,
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'No steps in this lesson yet.',
+                    style: TextStyle(
+                      fontFamily: 'Bricolage Grotesque',
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: ReviewColors.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TactileButton(
+                    label: 'Done',
+                    onPressed: widget.onComplete,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     final step = widget.steps[_index];
     final progress = (_index + 1) / widget.steps.length;
 
@@ -183,12 +222,12 @@ class _LessonRunnerScreenState extends State<LessonRunnerScreen> {
                               spacing: 8,
                               runSpacing: 8,
                               children: [
-                                for (final w in _picked)
+                                for (var pos = 0; pos < _pickedIndices.length; pos++)
                                   ActionChip(
-                                    label: Text(w),
+                                    label: Text(step.bank[_pickedIndices[pos]]),
                                     backgroundColor: ReviewColors.primarySoft,
                                     onPressed: _isCorrect == null
-                                        ? () => setState(() => _picked.remove(w))
+                                        ? () => setState(() => _pickedIndices.removeAt(pos))
                                         : null,
                                   ),
                               ],
@@ -199,15 +238,15 @@ class _LessonRunnerScreenState extends State<LessonRunnerScreen> {
                             spacing: 8,
                             runSpacing: 8,
                             children: [
-                              for (final w in step.bank)
+                              for (var i = 0; i < step.bank.length; i++)
                                 ActionChip(
-                                  label: Text(w),
-                                  backgroundColor: _picked.contains(w)
+                                  label: Text(step.bank[i]),
+                                  backgroundColor: _pickedIndices.contains(i)
                                       ? ReviewColors.surface2
                                       : ReviewColors.surface,
                                   side: const BorderSide(color: ReviewColors.line),
-                                  onPressed: _isCorrect == null && !_picked.contains(w)
-                                      ? () => setState(() => _picked.add(w))
+                                  onPressed: _isCorrect == null && !_pickedIndices.contains(i)
+                                      ? () => setState(() => _pickedIndices.add(i))
                                       : null,
                                 ),
                             ],
@@ -261,7 +300,9 @@ class _LessonRunnerScreenState extends State<LessonRunnerScreen> {
                             ? TactileButtonVariant.danger
                             : TactileButtonVariant.primary,
                         expand: true,
-                        onPressed: (step is WordBankStep && _picked.isEmpty && _isCorrect == null)
+                        onPressed: (step is WordBankStep &&
+                                _pickedIndices.isEmpty &&
+                                _isCorrect == null)
                             ? null
                             : _checkOrContinue,
                       ),

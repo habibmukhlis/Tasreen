@@ -51,13 +51,23 @@ class LessonAssembler {
     final sorted = [...lessonSteps]
       ..sort((a, b) => a.orderIndex.compareTo(b.orderIndex));
 
-    final injected = dueFsrsSteps.take(maxReviewInjection).toList();
+    final seenIds = <String>{for (final s in sorted) s.id};
+    final limit = maxReviewInjection < 0 ? 0 : maxReviewInjection;
+    final injected = <ResolvedStep>[];
+    for (final step in dueFsrsSteps) {
+      if (injected.length >= limit) break;
+      if (seenIds.add(step.id)) {
+        injected.add(step);
+      }
+    }
+
+    final nextOrderBase = sorted.isEmpty ? 0 : sorted.last.orderIndex + 1;
     final combined = <ResolvedStep>[
       ...sorted,
       for (var i = 0; i < injected.length; i++)
         ResolvedStep(
           id: injected[i].id,
-          orderIndex: sorted.length + i,
+          orderIndex: nextOrderBase + i,
           stepType: injected[i].stepType,
           payload: injected[i].payload,
           isFsrsReview: true,
