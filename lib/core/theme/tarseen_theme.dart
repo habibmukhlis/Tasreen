@@ -98,12 +98,14 @@ class _TactileButtonState extends State<TactileButton> {
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(999),
-          border: Border(
-            top: BorderSide(color: sideBorder, width: 1),
-            left: BorderSide(color: sideBorder, width: 1),
-            right: BorderSide(color: sideBorder, width: 1),
-            bottom: BorderSide(color: borderBottom, width: _pressed ? 2 : 4),
-          ),
+          border: Border.all(color: sideBorder, width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: borderBottom,
+              offset: Offset(0, _pressed ? 2 : 4),
+              blurRadius: 0,
+            ),
+          ],
         ),
         child: Row(
           mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,

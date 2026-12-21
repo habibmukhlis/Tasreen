@@ -568,7 +568,7 @@ class _LessonRunnerScreenState extends ConsumerState<LessonRunnerScreen> {
                   Container(
                     width: 64,
                     height: 64,
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       color: TarseenColors.primarySoft,
                       shape: BoxShape.circle,
                     ),

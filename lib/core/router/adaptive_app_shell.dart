@@ -89,18 +89,19 @@ class _AdaptiveAppShellState extends State<AdaptiveAppShell> {
       appBar: AppBar(
         backgroundColor: TarseenColors.surface,
         surfaceTintColor: Colors.transparent,
+        titleSpacing: 12,
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildBrandMark(size: 30),
-            const SizedBox(width: 8),
+            _buildBrandMark(size: 26),
+            const SizedBox(width: 6),
             const Flexible(
               child: Text(
                 'Tarseen · ترصين',
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
-                  fontSize: 17,
+                  fontSize: 16,
                   color: TarseenColors.ink,
                 ),
               ),
@@ -117,10 +118,18 @@ class _AdaptiveAppShellState extends State<AdaptiveAppShell> {
           _buildXpBadge(),
           IconButton(
             tooltip: 'Toggle RTL / LTR',
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+            visualDensity: VisualDensity.compact,
             icon: const Icon(Icons.swap_horiz_rounded, color: TarseenColors.ink2),
             onPressed: widget.onToggleDirection,
           ),
           TextButton(
+            style: TextButton.styleFrom(
+              minimumSize: const Size(36, 34),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
             onPressed: widget.onChangeLanguage,
             child: Text(
               widget.bridgeLanguage.code.toUpperCase(),
@@ -130,6 +139,7 @@ class _AdaptiveAppShellState extends State<AdaptiveAppShell> {
               ),
             ),
           ),
+          const SizedBox(width: 4),
         ],
       ),
       body: widget.child,

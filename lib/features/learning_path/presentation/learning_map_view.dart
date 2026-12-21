@@ -185,36 +185,32 @@ class _CourseSwitcherCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: courses.map((course) {
-                final selected = course.id == activeCourse.id;
-                final reg = store.getRegister(course.targetRegisterId);
-                final bridgeCode = course.bridgeLanguageCode.toUpperCase();
-                final targetSlug = reg?.id ?? course.targetRegisterId;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    selected: selected,
-                    selectedColor: TarseenColors.primarySoft,
-                    backgroundColor: TarseenColors.surface2,
-                    side: BorderSide(
-                      color: selected ? TarseenColors.primary : TarseenColors.line,
-                    ),
-                    label: Text(
-                      '$bridgeCode → $targetSlug',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: selected ? TarseenColors.onPrimarySoft : TarseenColors.ink2,
-                      ),
-                    ),
-                    onSelected: (_) => onSelectCourse(course.id),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: courses.map((course) {
+              final selected = course.id == activeCourse.id;
+              final reg = store.getRegister(course.targetRegisterId);
+              final bridgeCode = course.bridgeLanguageCode.toUpperCase();
+              final targetSlug = reg?.id ?? course.targetRegisterId;
+              return ChoiceChip(
+                selected: selected,
+                selectedColor: TarseenColors.primarySoft,
+                backgroundColor: TarseenColors.surface2,
+                side: BorderSide(
+                  color: selected ? TarseenColors.primary : TarseenColors.line,
+                ),
+                label: Text(
+                  '$bridgeCode → $targetSlug',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: selected ? TarseenColors.onPrimarySoft : TarseenColors.ink2,
                   ),
-                );
-              }).toList(),
-            ),
+                ),
+                onSelected: (_) => onSelectCourse(course.id),
+              );
+            }).toList(),
           ),
         ],
       ),
