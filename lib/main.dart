@@ -4,14 +4,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'core/database/app_database.dart';
 import 'core/localization/bidi_helper.dart';
+import 'core/providers/tarseen_providers.dart';
 import 'core/router/adaptive_app_shell.dart';
 import 'core/theme/app_theme.dart';
+import 'features/adventures/presentation/adventure_quests_view.dart';
 import 'features/kalaam_reader/presentation/kalaam_reader_view.dart';
+import 'features/learning_path/presentation/learning_map_view.dart';
 import 'features/onboarding/presentation/onboarding_screen.dart';
 import 'features/root_lab/presentation/root_lab_view.dart';
+import 'features/settings/presentation/more_settings_view.dart';
 import 'models/arabic_models.dart';
-import 'screens/skill_tree_screen.dart';
-import 'services/gemini_roleplay_service.dart';
+
+/// Backward-compatible alias for legacy references.
+typedef JuthoorApp = TarseenApp;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,26 +25,27 @@ void main() async {
   JustAudioMediaKit.ensureInitialized();
 
   final database = AppDatabase();
-  // Ensure seed data is initialized on startup
+  // Ensure v1 and v2 seed datasets are initialized on startup
   final roots = await database.getAllRoots();
   if (roots.isEmpty) {
     await database.seedInitialData();
   }
+  await database.seedV2Data();
 
-  runApp(ProviderScope(child: JuthoorApp(database: database)));
+  runApp(ProviderScope(child: TarseenApp(database: database)));
 }
 
-class JuthoorApp extends StatefulWidget {
+class TarseenApp extends ConsumerStatefulWidget {
   final AppDatabase database;
 
-  const JuthoorApp({super.key, required this.database});
+  const TarseenApp({super.key, required this.database});
 
   @override
-  State<JuthoorApp> createState() => _JuthoorAppState();
+  ConsumerState<TarseenApp> createState() => _TarseenAppState();
 }
 
-class _JuthoorAppState extends State<JuthoorApp> {
-  NativeLanguage _nativeLanguage = NativeLanguage.urdu;
+class _TarseenAppState extends ConsumerState<TarseenApp> {
+  NativeLanguage _nativeLanguage = NativeLanguage.persian;
   bool _onboardingCompleted = false;
   int _dailyStreak = 14;
   int _totalXp = 1240;
@@ -56,12 +62,16 @@ class _JuthoorAppState extends State<JuthoorApp> {
   Future<void> _loadUserProgress() async {
     final progress = await widget.database.getUserProgress('local_default_user');
     if (progress != null && mounted) {
+      final lang = NativeLanguage.fromCode(progress.selectedBridgeLanguage);
       setState(() {
-        _nativeLanguage = NativeLanguage.fromCode(progress.selectedBridgeLanguage);
+        _nativeLanguage = lang;
         _dailyStreak = progress.dailyStreak;
         _totalXp = progress.totalXp;
         _onboardingCompleted = true;
       });
+      ref
+          .read(tarseenSessionStateProvider.notifier)
+          .selectBestCourseForBridge(lang.code);
     }
   }
 
@@ -69,9 +79,8 @@ class _JuthoorAppState extends State<JuthoorApp> {
     setState(() {
       _forceOverrideDirection = true;
       final current = _currentDirection();
-      _overriddenDirection = current == TextDirection.rtl
-          ? TextDirection.ltr
-          : TextDirection.rtl;
+      _overriddenDirection =
+          current == TextDirection.rtl ? TextDirection.ltr : TextDirection.rtl;
     });
   }
 
@@ -89,13 +98,19 @@ class _JuthoorAppState extends State<JuthoorApp> {
       _forceOverrideDirection = false;
       _overriddenDirection = null;
     });
-    await widget.database.updateBridgeLanguage('local_default_user', selected.code);
+    ref
+        .read(tarseenSessionStateProvider.notifier)
+        .selectBestCourseForBridge(selected.code);
+    await widget.database
+        .updateBridgeLanguage('local_default_user', selected.code);
   }
 
   Widget _buildActiveTabContent() {
     switch (_selectedNavIndex) {
       case 0:
-        return const GamifiedSkillTreeView();
+        return LearningMapView(
+          onXpEarned: (xp) => setState(() => _totalXp += xp),
+        );
       case 1:
         return RootLabView(
           database: widget.database,
@@ -107,8 +122,15 @@ class _JuthoorAppState extends State<JuthoorApp> {
           bridgeLanguage: _nativeLanguage,
         );
       case 3:
+        return const AdventureQuestsView();
+      case 4:
       default:
-        return const GeminiSpeakingRoleplayView();
+        return MoreSettingsView(
+          bridgeLanguage: _nativeLanguage,
+          onChangeBridgeLanguage: () =>
+              setState(() => _onboardingCompleted = false),
+          onToggleDirection: _toggleDirection,
+        );
     }
   }
 
@@ -117,7 +139,7 @@ class _JuthoorAppState extends State<JuthoorApp> {
     final activeDirection = _currentDirection();
 
     return MaterialApp(
-      title: 'Juthoor · جذور',
+      title: 'Tarseen · ترصين',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme(),
       localizationsDelegates: const [
@@ -129,6 +151,7 @@ class _JuthoorAppState extends State<JuthoorApp> {
         Locale('ar', 'SA'),
         Locale('ur', 'PK'),
         Locale('fa', 'IR'),
+        Locale('fa', 'AF'),
         Locale('ps', 'AF'),
         Locale('tr', 'TR'),
         Locale('en', 'US'),
@@ -142,13 +165,15 @@ class _JuthoorAppState extends State<JuthoorApp> {
       home: _onboardingCompleted
           ? AdaptiveAppShell(
               selectedIndex: _selectedNavIndex,
-              onDestinationSelected: (idx) => setState(() => _selectedNavIndex = idx),
+              onDestinationSelected: (idx) =>
+                  setState(() => _selectedNavIndex = idx),
               bridgeLanguage: _nativeLanguage,
               dailyStreak: _dailyStreak,
               totalXp: _totalXp,
               textDirection: activeDirection,
               onToggleDirection: _toggleDirection,
-              onChangeLanguage: () => setState(() => _onboardingCompleted = false),
+              onChangeLanguage: () =>
+                  setState(() => _onboardingCompleted = false),
               child: _buildActiveTabContent(),
             )
           : OnboardingDiagnosticScreen(

@@ -1,13 +1,12 @@
 import 'dart:convert';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:arabic/core/database/app_database.dart';
+import 'package:tarseen/core/database/app_database.dart';
 
 void main() {
   late AppDatabase db;
 
   setUp(() {
-    // In-memory SQLite executor for isolated, fast, clean tests
     db = AppDatabase(NativeDatabase.memory());
   });
 
@@ -73,14 +72,14 @@ void main() {
       expect(cards.length, equals(50));
 
       for (final card in cards) {
-        expect(card.state, equals(0)); // New
-        expect(card.difficulty, equals(5.0)); // Default D
-        expect(card.stability, equals(0.0)); // Initial S
+        expect(card.state, equals(0));
+        expect(card.difficulty, equals(5.0));
+        expect(card.stability, equals(0.0));
         expect(card.dueDate, isPositive);
       }
     });
 
-    test('Verifies Refinement 2: Kalaam stories have structured tokens with 5 bridge forms', () async {
+    test('Verifies Kalaam stories have structured tokens with 5 bridge forms', () async {
       await db.seedInitialData();
 
       final stories = await db.getAllStories();
@@ -90,7 +89,6 @@ void main() {
       final tokens = jsonDecode(story.contentTokensJson) as List;
       expect(tokens.isNotEmpty, isTrue);
 
-      // Check tokens that have vocab_id
       final vocabTokens = tokens.where((t) => t['vocab_id'] != null).toList();
       expect(vocabTokens.isNotEmpty, isTrue);
 
@@ -112,10 +110,21 @@ void main() {
       expect(user.dailyStreak, equals(14));
       expect(user.totalXp, equals(1240));
 
-      // Update to Turkish
       await db.updateBridgeLanguage('local_default_user', 'tr');
       final updatedUser = await db.getUserProgress('local_default_user');
       expect(updatedUser!.selectedBridgeLanguage, equals('tr'));
+    });
+
+    test('Seeds v2 multilingual courses, registers, and voice profiles', () async {
+      final courses = await db.getPublishedCourses();
+      expect(courses.length, greaterThanOrEqualTo(6));
+
+      final arRegisters = await db.getRegistersForLanguage('ar');
+      expect(arRegisters.any((r) => r.id == 'ar-quranic' && !r.isDailySpoken), isTrue);
+      expect(arRegisters.any((r) => r.id == 'ar-levantine' && r.isDailySpoken), isTrue);
+
+      final dariCourses = await db.getPublishedCourses(targetRegisterId: 'prs-spoken');
+      expect(dariCourses.single.bridgeLanguageCode, equals('ar'));
     });
   });
 }

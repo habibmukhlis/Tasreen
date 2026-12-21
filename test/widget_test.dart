@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:arabic/core/router/adaptive_app_shell.dart';
-import 'package:arabic/core/theme/app_theme.dart';
-import 'package:arabic/features/onboarding/presentation/onboarding_screen.dart';
-import 'package:arabic/models/arabic_models.dart';
+import 'package:tarseen/core/router/adaptive_app_shell.dart';
+import 'package:tarseen/core/theme/app_theme.dart';
+import 'package:tarseen/features/learning_path/presentation/learning_map_view.dart';
+import 'package:tarseen/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:tarseen/models/arabic_models.dart';
 
 void main() {
   group('AdaptiveAppShell Responsive Breakpoints & Mirroring Tests', () {
@@ -28,18 +30,18 @@ void main() {
         ),
       );
 
-      // Verify Bottom NavigationBar is present
       expect(find.byType(NavigationBar), findsOneWidget);
       expect(find.text('Canvas Content'), findsOneWidget);
       expect(find.text('14d'), findsOneWidget);
       expect(find.text('1240 XP'), findsOneWidget);
 
-      // Verify RTL directionality for Urdu
       final directionality = tester.widget<Directionality>(
-        find.descendant(
-          of: find.byType(AdaptiveAppShell),
-          matching: find.byType(Directionality),
-        ).first,
+        find
+            .descendant(
+              of: find.byType(AdaptiveAppShell),
+              matching: find.byType(Directionality),
+            )
+            .first,
       );
       expect(directionality.textDirection, equals(TextDirection.rtl));
     });
@@ -82,25 +84,26 @@ void main() {
         ),
       );
 
-      // Verify initially RTL
       var directionality = tester.widget<Directionality>(
-        find.descendant(
-          of: find.byType(AdaptiveAppShell),
-          matching: find.byType(Directionality),
-        ).first,
+        find
+            .descendant(
+              of: find.byType(AdaptiveAppShell),
+              matching: find.byType(Directionality),
+            )
+            .first,
       );
       expect(directionality.textDirection, equals(TextDirection.rtl));
 
-      // Tap the toggle button in AppBar
       await tester.tap(find.byIcon(Icons.swap_horiz_rounded));
       await tester.pumpAndSettle();
 
-      // Verify it became LTR
       directionality = tester.widget<Directionality>(
-        find.descendant(
-          of: find.byType(AdaptiveAppShell),
-          matching: find.byType(Directionality),
-        ).first,
+        find
+            .descendant(
+              of: find.byType(AdaptiveAppShell),
+              matching: find.byType(Directionality),
+            )
+            .first,
       );
       expect(directionality.textDirection, equals(TextDirection.ltr));
     });
@@ -131,7 +134,7 @@ void main() {
       expect(find.byType(NavigationBar), findsNothing);
     });
 
-    testWidgets('Renders Expanded 3-Pane layout on screens > 1024px', (tester) async {
+    testWidgets('Renders Expanded 3-Pane layout with Tarseen branding on screens > 1024px', (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -152,25 +155,22 @@ void main() {
         ),
       );
 
-      // In Expanded view, Bottom NavigationBar is NOT used
       expect(find.byType(NavigationBar), findsNothing);
-
-      // Persistent Nav items are present
-      expect(find.text('Juthoor (جذور)'), findsOneWidget);
-      expect(find.text('Learn Tree'), findsOneWidget);
+      expect(find.text('Tarseen · ترصين'), findsOneWidget);
+      expect(find.text('Path'), findsOneWidget);
       expect(find.text('Root Lab'), findsOneWidget);
 
-      // Live Root & Wazn Inspector is present
       expect(find.text('Live Root & Wazn Inspector'), findsOneWidget);
       expect(find.text('Active Root Core'), findsOneWidget);
       expect(find.text('ك · ت · ب'), findsOneWidget);
 
-      // Verify LTR directionality for English
       final directionality = tester.widget<Directionality>(
-        find.descendant(
-          of: find.byType(AdaptiveAppShell),
-          matching: find.byType(Directionality),
-        ).first,
+        find
+            .descendant(
+              of: find.byType(AdaptiveAppShell),
+              matching: find.byType(Directionality),
+            )
+            .first,
       );
       expect(directionality.textDirection, equals(TextDirection.ltr));
     });
@@ -196,13 +196,12 @@ void main() {
         ),
       );
 
-      final err = tester.takeException();
-      expect(err, isNull);
+      expect(tester.takeException(), isNull);
     });
   });
 
   group('Onboarding Diagnostic Screen Tests', () {
-    testWidgets('Displays all 5 languages and allows language switching', (tester) async {
+    testWidgets('Displays all 7 Muslim-world + English bridge languages and switches cleanly', (tester) async {
       tester.view.physicalSize = const Size(1000, 1600);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -220,25 +219,65 @@ void main() {
       );
 
       expect(find.text('Onboarding Diagnostic'), findsOneWidget);
+      expect(find.text('العربية (Arabic)'), findsOneWidget);
       expect(find.text('اُردُو (Urdu)'), findsOneWidget);
       expect(find.text('فارسی / دری (Persian)'), findsOneWidget);
+      expect(find.text('دری (Dari)'), findsOneWidget);
       expect(find.text('پښتو (Pashto)'), findsOneWidget);
       expect(find.text('Türkçe (Turkish)'), findsOneWidget);
       expect(find.text('English'), findsOneWidget);
 
-      // Switch to Turkish
       await tester.tap(find.text('Türkçe (Turkish)'));
       await tester.pump();
 
-      // Verify Turkish cognates and track are visible
       expect(find.textContaining('6,000+ Cognate Bridge Accelerator'), findsOneWidget);
       expect(find.text('3. SHARED COGNATES UNLOCKED (TR)'), findsOneWidget);
 
-      // Tap confirm button
       await tester.tap(find.text('Start Learning with TURKISH'));
       await tester.pump();
 
       expect(confirmedLanguage, equals(NativeLanguage.turkish));
+    });
+  });
+
+  group('Tarseen Multilingual LearningMapView & LessonRunner Tests', () {
+    testWidgets('Switches between Persian->Levantine and Arabic->Kabuli Dari courses and launches a lesson', (tester) async {
+      tester.view.physicalSize = const Size(900, 1200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: AppTheme.lightTheme(),
+            home: const Scaffold(body: LearningMapView()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Default course is Persian -> Levantine Daily Spoken Arabic
+      expect(find.text('عربی شامی روزمره (از فارسی)'), findsOneWidget);
+      expect(find.text('Daily Spoken Track'), findsOneWidget);
+
+      // Switch to Arabic -> Kabuli Dari spoken course
+      await tester.tap(find.text('AR → prs-spoken'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('الدرية الكابلية اليومية (من العربية)'), findsOneWidget);
+      expect(find.text('قول «أريد شاياً» بالدرية الكابلية'), findsOneWidget);
+
+      // Launch the lesson
+      await tester.tap(find.text('قول «أريد شاياً» بالدرية الكابلية'));
+      await tester.pumpAndSettle();
+
+      // First step is a Brilliant concept_card in native Arabic (no English intermediation)
+      expect(find.text('تعرّف على التعبير اليومي في درية كابل:'), findsOneWidget);
+      expect(find.text('Got it'), findsOneWidget);
+
+      await tester.tap(find.text('Got it'));
+      await tester.pumpAndSettle();
+      expect(find.text('Continue'), findsOneWidget);
     });
   });
 }

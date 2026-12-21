@@ -1,6 +1,6 @@
 {
-  "name": "Juthoor — Cross-Language Arabic Learning & Flutter Studio",
-  "description": "Cross-language Arabic learning application and production Flutter (Dart) codebase with native cognate bridges (Urdu, Turkish, French, English), RTL support, gamified skill tree, Kalaam-style tri-literal root explorer, and Gemini AI roleplay and pronunciation grading.",
+  "name": "Tarseen — Multilingual Cross-Bridge Language Learning Studio",
+  "description": "Multilingual, register-separated cross-platform Flutter (Dart) learning application (com.alhaq.tarseen) supporting Arabic (Quranic, MSA, Dialects), Persian, Dari, Pashto, Urdu, Turkish, and English with native-to-native bridges, Brilliant x Duolingo lessons, FSRS v5, and offline-first custom voice packs.",
   "requestFramePermissions": ["microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

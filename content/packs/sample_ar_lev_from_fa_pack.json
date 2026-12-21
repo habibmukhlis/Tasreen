@@ -1,0 +1,306 @@
+{
+  "pack_version": 1,
+  "pack_id": "sample_ar_lev_and_qur_from_fa",
+  "description": "Sample content pack demonstrating register isolation (Quranic Arabic vs MSA vs Daily Spoken Levantine) and native Persian-to-Arabic bridge authoring without English intermediation.",
+  "languages": [
+    { "code": "ar", "name_native": "العربية", "direction": "rtl", "script": "Arab", "is_bridge_supported": true },
+    { "code": "fa", "name_native": "فارسی", "direction": "rtl", "script": "Arab", "is_bridge_supported": true },
+    { "code": "prs", "name_native": "دری", "direction": "rtl", "script": "Arab", "is_bridge_supported": true },
+    { "code": "ps", "name_native": "پښتو", "direction": "rtl", "script": "Arab", "is_bridge_supported": true },
+    { "code": "ur", "name_native": "اردو", "direction": "rtl", "script": "Arab", "is_bridge_supported": true },
+    { "code": "tr", "name_native": "Türkçe", "direction": "ltr", "script": "Latn", "is_bridge_supported": true },
+    { "code": "en", "name_native": "English", "direction": "ltr", "script": "Latn", "is_bridge_supported": true }
+  ],
+  "registers": [
+    { "id": "ar-quranic", "language_code": "ar", "slug": "quranic", "label": "Quranic / Classical Arabic", "is_daily_spoken": false, "sort_order": 1 },
+    { "id": "ar-msa", "language_code": "ar", "slug": "msa", "label": "Modern Standard Arabic (Fusha)", "is_daily_spoken": false, "sort_order": 2 },
+    { "id": "ar-levantine", "language_code": "ar", "slug": "levantine", "label": "Levantine (Daily Spoken)", "is_daily_spoken": true, "sort_order": 3 },
+    { "id": "ar-egyptian", "language_code": "ar", "slug": "egyptian", "label": "Egyptian (Daily Spoken)", "is_daily_spoken": true, "sort_order": 4 },
+    { "id": "fa-formal", "language_code": "fa", "slug": "formal", "label": "Formal Persian", "is_daily_spoken": false, "sort_order": 1 },
+    { "id": "fa-spoken", "language_code": "fa", "slug": "spoken", "label": "Daily Spoken Persian", "is_daily_spoken": true, "sort_order": 2 },
+    { "id": "prs-spoken", "language_code": "prs", "slug": "spoken", "label": "Daily Spoken Dari", "is_daily_spoken": true, "sort_order": 1 },
+    { "id": "ps-spoken", "language_code": "ps", "slug": "spoken", "label": "Daily Spoken Pashto", "is_daily_spoken": true, "sort_order": 1 }
+  ],
+  "concepts": [
+    { "id": "concept_greeting_peace", "canonical_meaning": "peace / greeting", "domain": "greeting", "cefr_level": "A1" },
+    { "id": "concept_how_are_you", "canonical_meaning": "how are you", "domain": "greeting", "cefr_level": "A1" },
+    { "id": "concept_place_of_writing", "canonical_meaning": "office / desk (place of writing)", "domain": "root_family", "cefr_level": "A1" },
+    { "id": "concept_book", "canonical_meaning": "book", "domain": "root_family", "cefr_level": "A1" },
+    { "id": "concept_coffee", "canonical_meaning": "coffee", "domain": "cafe", "cefr_level": "A1" }
+  ],
+  "lexemes": [
+    {
+      "id": "lex_ar_qur_kitab",
+      "concept_id": "concept_book",
+      "register_id": "ar-quranic",
+      "written_form": "كتاب",
+      "vocalized_form": "كِتَابٌ",
+      "transliteration": "kitābun",
+      "bridge_glosses": { "fa": "کتاب (قرآنی)", "prs": "کتاب", "ps": "کتاب", "ur": "کتاب", "tr": "kitap", "en": "a book / scripture" }
+    },
+    {
+      "id": "lex_ar_qur_salam",
+      "concept_id": "concept_greeting_peace",
+      "register_id": "ar-quranic",
+      "written_form": "سلام",
+      "vocalized_form": "سَلَامٌ",
+      "transliteration": "salāmun",
+      "bridge_glosses": { "fa": "سلام / درود", "prs": "سلام / درود", "ps": "سلام", "ur": "سلامتی / سلام", "tr": "selam / esenlik", "en": "peace" }
+    },
+    {
+      "id": "lex_ar_msa_maktab",
+      "concept_id": "concept_place_of_writing",
+      "register_id": "ar-msa",
+      "written_form": "مكتب",
+      "vocalized_form": "مَكْتَبٌ",
+      "transliteration": "maktabun",
+      "bridge_glosses": { "fa": "دفتر کار / میز تحریر", "prs": "دفتر", "ps": "دفتر", "ur": "دفتر / میز", "tr": "ofis / masa", "en": "office / desk" }
+    },
+    {
+      "id": "lex_ar_msa_qahwa",
+      "concept_id": "concept_coffee",
+      "register_id": "ar-msa",
+      "written_form": "قهوة",
+      "vocalized_form": "قَهْوَةٌ",
+      "transliteration": "qahwatun",
+      "bridge_glosses": { "fa": "قهوه", "prs": "قهوه", "ps": "قهوه", "ur": "قہوہ / کافی", "tr": "kahve", "en": "coffee" }
+    },
+    {
+      "id": "lex_ar_lev_salam",
+      "concept_id": "concept_greeting_peace",
+      "register_id": "ar-levantine",
+      "written_form": "سلام",
+      "vocalized_form": "سَلَام",
+      "transliteration": "salām",
+      "bridge_glosses": { "fa": "سلام", "prs": "سلام", "ps": "سلام", "ur": "سلام", "tr": "selam", "en": "hi / peace" }
+    },
+    {
+      "id": "lex_ar_lev_kifak",
+      "concept_id": "concept_how_are_you",
+      "register_id": "ar-levantine",
+      "written_form": "كيفك",
+      "vocalized_form": "كِيفَك",
+      "transliteration": "kīfak",
+      "bridge_glosses": { "fa": "حالت چطوره؟", "prs": "چطور هستی؟", "ps": "څنګه یې؟", "ur": "آپ کیسے ہیں؟", "tr": "nasılsın?", "en": "how are you? (m.)" }
+    },
+    {
+      "id": "lex_ar_lev_maktab",
+      "concept_id": "concept_place_of_writing",
+      "register_id": "ar-levantine",
+      "written_form": "مكتب",
+      "vocalized_form": "مَكْتَب",
+      "transliteration": "maktab",
+      "bridge_glosses": { "fa": "دفتر / میز کار", "prs": "دفتر", "ps": "دفتر", "ur": "دفتر", "tr": "ofis / masa", "en": "office / desk" }
+    },
+    {
+      "id": "lex_ar_lev_ktab",
+      "concept_id": "concept_book",
+      "register_id": "ar-levantine",
+      "written_form": "كتاب",
+      "vocalized_form": "كْتَاب",
+      "transliteration": "ktāb",
+      "bridge_glosses": { "fa": "کتاب", "prs": "کتاب", "ps": "کتاب", "ur": "کتاب", "tr": "kitap", "en": "book" }
+    },
+    {
+      "id": "lex_ar_lev_ahwe",
+      "concept_id": "concept_coffee",
+      "register_id": "ar-levantine",
+      "written_form": "قهوة",
+      "vocalized_form": "قَهْوِة",
+      "transliteration": "ʾahwe",
+      "bridge_glosses": { "fa": "قهوه", "prs": "قهوه", "ps": "قهوه", "ur": "کافی", "tr": "kahve", "en": "coffee" }
+    },
+    {
+      "id": "lex_fa_spk_ketab",
+      "concept_id": "concept_book",
+      "register_id": "fa-spoken",
+      "written_form": "کتاب",
+      "vocalized_form": "کِتاب",
+      "transliteration": "ketāb",
+      "bridge_glosses": { "ar": "كتاب", "prs": "کتاب", "ps": "کتاب", "ur": "کتاب", "tr": "kitap", "en": "book" }
+    }
+  ],
+  "grammar_explanations": [
+    {
+      "id": "gram_lev_fa_mafal",
+      "target_register_id": "ar-levantine",
+      "bridge_language_code": "fa",
+      "rule_key": "wazn_mafal_place",
+      "title": "وزن مَفْعَل (اسم مکان)",
+      "body_markdown": "با افزودن «مَـ» به ابتدای ریشهٔ سه‌حرفی **ك-ت-ب**، اسم مکان ساخته می‌شود. این همان الگویی است که در واژه‌های آشنای فارسی مثل **مکتب** و **مسجد** می‌بینید؛ در لهجهٔ شامی بدون تنوین آخر خوانده می‌شود.",
+      "examples": [
+        { "target": "مَكْتَب", "transliteration": "maktab", "bridge": "دفتر یا میز کار" }
+      ]
+    },
+    {
+      "id": "gram_lev_fa_kifak",
+      "target_register_id": "ar-levantine",
+      "bridge_language_code": "fa",
+      "rule_key": "lev_greeting_kifak",
+      "title": "احوال‌پرسی روزمره در لهجهٔ شامی",
+      "body_markdown": "در گفتگوی روزمره به جای «كَيْفَ حَالُكَ»، کوتاه شدهٔ **كِيفَك** (مذکر) یا **كِيفِك** (مؤنث) به کار می‌رود.",
+      "examples": [
+        { "target": "سَلَام، كِيفَك؟", "transliteration": "salām, kīfak?", "bridge": "سلام، حالت چطوره؟" }
+      ]
+    },
+    {
+      "id": "gram_qur_fa_tanwin",
+      "target_register_id": "ar-quranic",
+      "bridge_language_code": "fa",
+      "rule_key": "quranic_tanwin_raf",
+      "title": "تنوین رفع در عربی قرآنی",
+      "body_markdown": "در عربی قرآنی و فصیح، علامت **ـٌ** (تنوین رفع) نشانهٔ نکره و حالت مرفوع است و در لهجه‌های گفتاری حذف می‌شود.",
+      "examples": [
+        { "target": "كِتَابٌ", "transliteration": "kitābun", "bridge": "یک کتاب" },
+        { "target": "سَلَامٌ", "transliteration": "salāmun", "bridge": "سلام / درود" }
+      ]
+    }
+  ],
+  "voice_profiles": [
+    { "id": "hafiz_ar_qur_v1", "speaker_name": "Founder Hafiz Voice", "language_code": "ar", "register_id": "ar-quranic", "model_version": "qwen3-tts-adapter-ar-qur-v1", "is_local_adapter": true },
+    { "id": "hafiz_ar_msa_v1", "speaker_name": "Founder Hafiz Voice", "language_code": "ar", "register_id": "ar-msa", "model_version": "qwen3-tts-adapter-ar-msa-v1", "is_local_adapter": true },
+    { "id": "hafiz_ar_lev_v1", "speaker_name": "Founder Hafiz Voice", "language_code": "ar", "register_id": "ar-levantine", "model_version": "qwen3-tts-adapter-ar-lev-v1", "is_local_adapter": true },
+    { "id": "hafiz_fa_spk_v1", "speaker_name": "Founder Hafiz Voice", "language_code": "fa", "register_id": "fa-spoken", "model_version": "qwen3-tts-adapter-fa-spk-v1", "is_local_adapter": true }
+  ],
+  "courses": [
+    {
+      "id": "course_ar_lev_from_fa",
+      "target_register_id": "ar-levantine",
+      "bridge_language_code": "fa",
+      "title": "عربی شامی روزمره (از فارسی)",
+      "version": 1,
+      "is_published": true
+    },
+    {
+      "id": "course_ar_qur_from_fa",
+      "target_register_id": "ar-quranic",
+      "bridge_language_code": "fa",
+      "title": "عربی قرآنی پایه (از فارسی)",
+      "version": 1,
+      "is_published": true
+    }
+  ],
+  "units": [
+    { "id": "unit_lev_fa_1", "course_id": "course_ar_lev_from_fa", "order_index": 0, "title": "دیدار و کافه", "cefr_tag": "A1" },
+    { "id": "unit_qur_fa_1", "course_id": "course_ar_qur_from_fa", "order_index": 0, "title": "واژگان و تنوین قرآنی", "cefr_tag": "A1" }
+  ],
+  "lessons": [
+    { "id": "lesson_lev_fa_1", "unit_id": "unit_lev_fa_1", "order_index": 0, "title": "دفتر و قهوه", "lesson_type": "concept", "xp_reward": 20 },
+    { "id": "lesson_lev_fa_2", "unit_id": "unit_lev_fa_1", "order_index": 1, "title": "سلام و احوال‌پرسی", "lesson_type": "drill", "xp_reward": 25 },
+    { "id": "lesson_qur_fa_1", "unit_id": "unit_qur_fa_1", "order_index": 0, "title": "تنوین رفع", "lesson_type": "concept", "xp_reward": 20 }
+  ],
+  "lesson_steps": [
+    {
+      "id": "step_lev_1_concept",
+      "lesson_id": "lesson_lev_fa_1",
+      "order_index": 0,
+      "step_type": "concept_card",
+      "payload": {
+        "prompt": "ساخت اسم مکان با ریشهٔ ك-ت-ب",
+        "rule_key": "wazn_mafal_place",
+        "lexeme_ids": ["lex_ar_lev_maktab"]
+      }
+    },
+    {
+      "id": "step_lev_1_root",
+      "lesson_id": "lesson_lev_fa_1",
+      "order_index": 1,
+      "step_type": "root_builder",
+      "payload": {
+        "prompt": "حروف را در الگوی مَفْعَل بچینید",
+        "root": "ك-ت-ب",
+        "pattern": "مَفْعَل",
+        "tiles": ["ب", "مَ", "تَ", "كْ"],
+        "expected_slots": ["مَ", "كْ", "تَ", "ب"],
+        "lexeme_ids": ["lex_ar_lev_maktab"]
+      }
+    },
+    {
+      "id": "step_lev_1_bank",
+      "lesson_id": "lesson_lev_fa_1",
+      "order_index": 2,
+      "step_type": "word_bank",
+      "payload": {
+        "prompt": "عبارت «سلام، حالت چطوره؟» را بسازید",
+        "bank": ["قَهْوِة", "كِيفَك", "سَلَام"],
+        "correct_order": ["سَلَام", "كِيفَك"],
+        "lexeme_ids": ["lex_ar_lev_salam", "lex_ar_lev_kifak"]
+      }
+    },
+    {
+      "id": "step_lev_1_listen",
+      "lesson_id": "lesson_lev_fa_1",
+      "order_index": 3,
+      "step_type": "listening",
+      "payload": {
+        "prompt": "کدام معنی را شنیدید؟",
+        "options": ["قهوه", "کتاب", "دفتر"],
+        "correct_lexeme_id": "lex_ar_lev_ahwe",
+        "correct_answer": "قهوه",
+        "lexeme_ids": ["lex_ar_lev_ahwe"]
+      }
+    },
+    {
+      "id": "step_lev_1_weave",
+      "lesson_id": "lesson_lev_fa_1",
+      "order_index": 4,
+      "step_type": "kalaam_weave",
+      "payload": {
+        "prompt": "جای خالی را با واژهٔ درست پر کنید",
+        "snippet": "سَلَام، بِدِّي ___ مَع كْتَاب",
+        "options": ["قَهْوِة", "مَكْتَب"],
+        "correct_option": "قَهْوِة",
+        "lexeme_ids": ["lex_ar_lev_salam", "lex_ar_lev_ahwe", "lex_ar_lev_ktab"]
+      }
+    },
+    {
+      "id": "step_lev_2_concept",
+      "lesson_id": "lesson_lev_fa_2",
+      "order_index": 0,
+      "step_type": "concept_card",
+      "payload": {
+        "prompt": "احوال‌پرسی روزمره",
+        "rule_key": "lev_greeting_kifak",
+        "lexeme_ids": ["lex_ar_lev_salam", "lex_ar_lev_kifak"]
+      }
+    },
+    {
+      "id": "step_lev_2_listen",
+      "lesson_id": "lesson_lev_fa_2",
+      "order_index": 1,
+      "step_type": "listening",
+      "payload": {
+        "prompt": "معنی کلمهٔ شنیده‌شده چیست؟",
+        "options": ["کتاب", "قهوه", "سلام"],
+        "correct_lexeme_id": "lex_ar_lev_ktab",
+        "correct_answer": "کتاب",
+        "lexeme_ids": ["lex_ar_lev_ktab"]
+      }
+    },
+    {
+      "id": "step_qur_1_concept",
+      "lesson_id": "lesson_qur_fa_1",
+      "order_index": 0,
+      "step_type": "concept_card",
+      "payload": {
+        "prompt": "تنوین رفع در عربی قرآنی",
+        "rule_key": "quranic_tanwin_raf",
+        "lexeme_ids": ["lex_ar_qur_kitab", "lex_ar_qur_salam"]
+      }
+    },
+    {
+      "id": "step_qur_1_listen",
+      "lesson_id": "lesson_qur_fa_1",
+      "order_index": 1,
+      "step_type": "listening",
+      "payload": {
+        "prompt": "کدام واژه خوانده شد؟",
+        "options": ["کتاب (قرآنی)", "سلام / درود"],
+        "correct_lexeme_id": "lex_ar_qur_kitab",
+        "correct_answer": "کتاب (قرآنی)",
+        "lexeme_ids": ["lex_ar_qur_kitab"]
+      }
+    }
+  ],
+  "audio_assets": []
+}

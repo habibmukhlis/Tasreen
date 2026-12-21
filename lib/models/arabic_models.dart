@@ -1,17 +1,23 @@
-/// Target bridge languages supported by ArabiFlow
+/// Supported bridge and target languages in Tarseen.
 enum NativeLanguage {
+  arabic,
   urdu,
   persian,
+  dari,
   pashto,
   turkish,
   english;
 
   String get code {
     switch (this) {
+      case NativeLanguage.arabic:
+        return 'ar';
       case NativeLanguage.urdu:
         return 'ur';
       case NativeLanguage.persian:
         return 'fa';
+      case NativeLanguage.dari:
+        return 'prs';
       case NativeLanguage.pashto:
         return 'ps';
       case NativeLanguage.turkish:
@@ -23,10 +29,14 @@ enum NativeLanguage {
 
   String get displayName {
     switch (this) {
+      case NativeLanguage.arabic:
+        return 'العربية (Arabic)';
       case NativeLanguage.urdu:
         return 'اُردُو (Urdu)';
       case NativeLanguage.persian:
         return 'فارسی / دری (Persian)';
+      case NativeLanguage.dari:
+        return 'دری (Dari)';
       case NativeLanguage.pashto:
         return 'پښتو (Pashto)';
       case NativeLanguage.turkish:
@@ -36,14 +46,23 @@ enum NativeLanguage {
     }
   }
 
-  bool get isRtl => this == urdu || this == persian || this == pashto;
+  bool get isRtl =>
+      this == arabic ||
+      this == urdu ||
+      this == persian ||
+      this == dari ||
+      this == pashto;
 
   static NativeLanguage fromCode(String code) {
     switch (code.toLowerCase().trim()) {
+      case 'ar':
+        return NativeLanguage.arabic;
       case 'ur':
         return NativeLanguage.urdu;
       case 'fa':
         return NativeLanguage.persian;
+      case 'prs':
+        return NativeLanguage.dari;
       case 'ps':
         return NativeLanguage.pashto;
       case 'tr':

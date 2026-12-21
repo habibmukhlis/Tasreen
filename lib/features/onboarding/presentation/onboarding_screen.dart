@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../models/arabic_models.dart';
 import '../../../core/localization/bidi_helper.dart';
+import '../../../core/theme/tarseen_theme.dart';
+import '../../../models/arabic_models.dart';
 
 class OnboardingDiagnosticScreen extends StatefulWidget {
   final NativeLanguage initialLanguage;
@@ -13,10 +14,12 @@ class OnboardingDiagnosticScreen extends StatefulWidget {
   });
 
   @override
-  State<OnboardingDiagnosticScreen> createState() => _OnboardingDiagnosticScreenState();
+  State<OnboardingDiagnosticScreen> createState() =>
+      _OnboardingDiagnosticScreenState();
 }
 
-class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen> {
+class _OnboardingDiagnosticScreenState
+    extends State<OnboardingDiagnosticScreen> {
   late NativeLanguage _selectedLanguage = widget.initialLanguage;
   late bool _enableScriptBypass;
   int _dailyGoalMinutes = 3;
@@ -35,6 +38,28 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
   }
 
   static const Map<NativeLanguage, List<CognateItem>> _cognateDeck = {
+    NativeLanguage.arabic: [
+      CognateItem(
+        arabicVocalized: 'مِی‌خَایُم',
+        transliteration: 'Mē-khāyum (Dari)',
+        rootLetters: ['خ', 'و', 'ا'],
+        meaning: 'I want (Kabuli)',
+        nativeEquivalent: 'أُرِيدُ / بَدِّي',
+        nativeScript: 'أريد',
+        etymologyBridge:
+            'Daily spoken Kabuli Dari places the verb at the end of the clause while sharing thousands of nouns with Arabic.',
+      ),
+      CognateItem(
+        arabicVocalized: 'غْوَاړَم',
+        transliteration: 'Ghwāṛam (Pashto)',
+        rootLetters: ['غ', 'و', 'ړ'],
+        meaning: 'I want (Pashto)',
+        nativeEquivalent: 'أُرِيدُ',
+        nativeScript: 'أريد',
+        etymologyBridge:
+            'Introduces Pashto retroflex letters (ټ، ډ، ړ) alongside familiar Arabic cognates like سَلَام and کِتَاب.',
+      ),
+    ],
     NativeLanguage.urdu: [
       CognateItem(
         arabicVocalized: 'كِتَاب',
@@ -43,7 +68,8 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
         meaning: 'Book',
         nativeEquivalent: 'Kitāb',
         nativeScript: 'کتاب',
-        etymologyBridge: 'Direct cognate. Note grammatical trap: In Urdu کتاب is feminine, while in Arabic كِتَاب is masculine.',
+        etymologyBridge:
+            'Direct cognate. Note grammatical trap: In Urdu کتاب is feminine, while in Arabic كِتَاب is masculine.',
       ),
       CognateItem(
         arabicVocalized: 'عِلْم',
@@ -52,7 +78,8 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
         meaning: 'Knowledge / Science',
         nativeEquivalent: 'Ilm',
         nativeScript: 'علم',
-        etymologyBridge: 'Direct lexical match. Eye training: Transition Nastaliq to vocalized Naskh with deep pharyngeal ʿAyn.',
+        etymologyBridge:
+            'Direct lexical match. Eye training: Transition Nastaliq to vocalized Naskh with deep pharyngeal ʿAyn.',
       ),
       CognateItem(
         arabicVocalized: 'مَحْكَمَة',
@@ -61,7 +88,8 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
         meaning: 'Courthouse',
         nativeEquivalent: 'Mahkama',
         nativeScript: 'محکمہ',
-        etymologyBridge: 'In Urdu shifted to government department; in Arabic strictly refers to court of law.',
+        etymologyBridge:
+            'In Urdu shifted to government department; in Arabic strictly refers to court of law.',
       ),
     ],
     NativeLanguage.persian: [
@@ -72,7 +100,8 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
         meaning: 'Book',
         nativeEquivalent: 'Ketāb',
         nativeScript: 'کتاب',
-        etymologyBridge: 'Identical vocabulary. Note: Persian has zero gender, whereas Arabic enforces binary gender on all nouns.',
+        etymologyBridge:
+            'Identical vocabulary. Note: Persian has zero gender, whereas Arabic enforces binary gender on all nouns.',
       ),
       CognateItem(
         arabicVocalized: 'عَالِم',
@@ -81,16 +110,40 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
         meaning: 'Scholar',
         nativeEquivalent: 'Alem',
         nativeScript: 'عالم',
-        etymologyBridge: 'Active participle Fāʿil. Persian broken plurals (Ulama) directly mirror Arabic Jamʿ Takseer.',
+        etymologyBridge:
+            'Active participle Fāʿil. Persian broken plurals (Ulama) directly mirror Arabic Jamʿ Takseer.',
       ),
       CognateItem(
         arabicVocalized: 'مُعَامَلَة',
         transliteration: 'Muʿāmalah',
         rootLetters: ['ع', 'م', 'ل'],
         meaning: 'Transaction / Deal',
-        nativeEquivalent: 'Mo\'ameleh',
+        nativeEquivalent: "Mo'ameleh",
         nativeScript: 'معامله',
-        etymologyBridge: 'Universal Persian business and financial trade term from root ʿ-M-L.',
+        etymologyBridge:
+            'Universal Persian business and financial trade term from root ʿ-M-L.',
+      ),
+    ],
+    NativeLanguage.dari: [
+      CognateItem(
+        arabicVocalized: 'مَكْتَب',
+        transliteration: 'Maktab',
+        rootLetters: ['ك', 'ت', 'ب'],
+        meaning: 'Desk / Office / School',
+        nativeEquivalent: 'Maktab',
+        nativeScript: 'مکتب',
+        etymologyBridge:
+            'Direct cognate between Kabuli Dari and Arabic; learn daily spoken Arabic registers separately from Quranic prose.',
+      ),
+      CognateItem(
+        arabicVocalized: 'سَلَام',
+        transliteration: 'Salām',
+        rootLetters: ['س', 'ل', 'م'],
+        meaning: 'Peace / Greeting',
+        nativeEquivalent: 'Salām',
+        nativeScript: 'سلام',
+        etymologyBridge:
+            'Shared across Arabic, Dari, Persian, Pashto, and Urdu with register-specific intonation.',
       ),
     ],
     NativeLanguage.pashto: [
@@ -101,7 +154,8 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
         meaning: 'School / Office',
         nativeEquivalent: 'Maktab',
         nativeScript: 'مکتب',
-        etymologyBridge: 'Standard Pashto word for school. Pharyngeal consonants retain precise Arabic vocalization.',
+        etymologyBridge:
+            'Standard Pashto word for school. Pharyngeal consonants retain precise Arabic vocalization.',
       ),
       CognateItem(
         arabicVocalized: 'حِكْمَة',
@@ -110,7 +164,8 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
         meaning: 'Wisdom',
         nativeEquivalent: 'Hikmat',
         nativeScript: 'حکمت',
-        etymologyBridge: 'Direct cognate. Script bypass eliminates Pashto retroflex consonants (ټ, ډ, ړ) during Arabic drills.',
+        etymologyBridge:
+            'Direct cognate. Script bypass eliminates Pashto retroflex consonants (ټ, ډ, ړ) during Arabic drills.',
       ),
       CognateItem(
         arabicVocalized: 'خَبَر',
@@ -119,7 +174,8 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
         meaning: 'News / Speech',
         nativeEquivalent: 'Khabara',
         nativeScript: 'خبره',
-        etymologyBridge: 'Universal Pashto term for news and conversation from root Kh-B-R.',
+        etymologyBridge:
+            'Universal Pashto term for news and conversation from root Kh-B-R.',
       ),
     ],
     NativeLanguage.turkish: [
@@ -130,7 +186,8 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
         meaning: 'Study Desk / School',
         nativeEquivalent: 'Mektep',
         nativeScript: 'Mektep',
-        etymologyBridge: 'Vowel harmony shift (a->e) + final consonant devoicing (b->p). Suffixes contrast with Arabic root molds.',
+        etymologyBridge:
+            'Vowel harmony shift (a->e) + final consonant devoicing (b->p). Suffixes contrast with Arabic root molds.',
       ),
       CognateItem(
         arabicVocalized: 'مَحْكَمَة',
@@ -139,7 +196,8 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
         meaning: 'Courthouse',
         nativeEquivalent: 'Mahkeme',
         nativeScript: 'Mahkeme',
-        etymologyBridge: 'Noun of Place (Mafʿalah) from root Ḥ-K-M. Taught 100% via familiar daily Turkish cognate.',
+        etymologyBridge:
+            'Noun of Place (Mafʿalah) from root Ḥ-K-M. Taught 100% via familiar daily Turkish cognate.',
       ),
       CognateItem(
         arabicVocalized: 'فِكْر',
@@ -148,7 +206,8 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
         meaning: 'Thought / Idea',
         nativeEquivalent: 'Fikir',
         nativeScript: 'Fikir',
-        etymologyBridge: 'Direct loanword with epenthetic vowel insertion to avoid syllable-final consonant clusters.',
+        etymologyBridge:
+            'Direct loanword with epenthetic vowel insertion to avoid syllable-final consonant clusters.',
       ),
     ],
     NativeLanguage.english: [
@@ -159,7 +218,8 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
         meaning: 'Restoration / Algebra',
         nativeEquivalent: 'Algebra',
         nativeScript: 'Algebra',
-        etymologyBridge: 'Retains Arabic definite article Al- and tri-literal root J-B-R.',
+        etymologyBridge:
+            'Retains Arabic definite article Al- and tri-literal root J-B-R.',
       ),
       CognateItem(
         arabicVocalized: 'مَكْتُوب',
@@ -168,7 +228,8 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
         meaning: 'Written / Destiny',
         nativeEquivalent: 'Maktub',
         nativeScript: 'Maktub',
-        etymologyBridge: 'World literature borrowing signifying "it is written" from tri-literal root K-T-B.',
+        etymologyBridge:
+            'World literature borrowing signifying "it is written" from tri-literal root K-T-B.',
       ),
       CognateItem(
         arabicVocalized: 'سَلَام',
@@ -177,7 +238,8 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
         meaning: 'Peace / Greeting',
         nativeEquivalent: 'Salaam',
         nativeScript: 'Salaam',
-        etymologyBridge: 'Global cultural loanword representing greeting and peace.',
+        etymologyBridge:
+            'Global cultural loanword representing greeting and peace.',
       ),
     ],
   };
@@ -190,6 +252,7 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
     return Directionality(
       textDirection: textDirection,
       child: Scaffold(
+        backgroundColor: TarseenColors.background,
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -202,13 +265,13 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0284C7).withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(12),
+                          color: TarseenColors.primarySoft,
+                          borderRadius: BorderRadius.circular(14),
                         ),
                         child: const Icon(
                           Icons.travel_explore_rounded,
                           size: 32,
-                          color: Color(0xFF0284C7),
+                          color: TarseenColors.primary,
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -218,13 +281,14 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
                           children: [
                             Text(
                               'Onboarding Diagnostic',
-                              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headlineMedium
+                                  ?.copyWith(fontWeight: FontWeight.bold),
                             ),
                             const Text(
-                              'Tailor your journey via shared vocabulary and script knowledge.',
-                              style: TextStyle(color: Color(0xFF64748B)),
+                              'Tarseen adapts to your native language and separates spoken registers from classical prose.',
+                              style: TextStyle(color: TarseenColors.ink2),
                             ),
                           ],
                         ),
@@ -233,13 +297,12 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
                   ),
                   const SizedBox(height: 28),
 
-                  // Step 1: Select Native Language
                   const Text(
                     '1. SELECT YOUR NATIVE BRIDGE LANGUAGE',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF0284C7),
+                      color: TarseenColors.primary,
                       letterSpacing: 1.1,
                     ),
                   ),
@@ -251,29 +314,30 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
                       final isSelected = lang == _selectedLanguage;
                       return ChoiceChip(
                         selected: isSelected,
+                        selectedColor: TarseenColors.primarySoft,
                         onSelected: (_) => _onLanguageChanged(lang),
                         label: Text(lang.displayName),
                         avatar: isSelected
-                            ? const Icon(Icons.check_circle_rounded, size: 18, color: Color(0xFF0284C7))
+                            ? const Icon(Icons.check_circle_rounded,
+                                size: 18, color: TarseenColors.primary)
                             : null,
                       );
                     }).toList(),
                   ),
                   const SizedBox(height: 28),
 
-                  // Step 2: Diagnostic Track & Script Bypass
                   const Text(
                     '2. CURRICULUM ACCELERATION & SCRIPT CALIBRATION',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF0284C7),
+                      color: TarseenColors.primary,
                       letterSpacing: 1.1,
                     ),
                   ),
                   const SizedBox(height: 12),
                   Card(
-                    color: const Color(0xFFF1F5F9),
+                    color: TarseenColors.surface,
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(
@@ -285,13 +349,17 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
                                 _selectedLanguage.isRtl
                                     ? Icons.bolt_rounded
                                     : Icons.school_rounded,
-                                color: const Color(0xFF0284C7),
+                                color: TarseenColors.primary,
                               ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   _getTrackTitle(_selectedLanguage),
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                    color: TarseenColors.ink,
+                                  ),
                                 ),
                               ),
                             ],
@@ -299,22 +367,34 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
                           const SizedBox(height: 8),
                           Text(
                             _getTrackDescription(_selectedLanguage),
-                            style: const TextStyle(fontSize: 13, color: Color(0xFF475569), height: 1.5),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: TarseenColors.ink2,
+                              height: 1.5,
+                            ),
                           ),
                           if (_selectedLanguage.isRtl) ...[
                             const SizedBox(height: 12),
                             SwitchListTile(
                               contentPadding: EdgeInsets.zero,
+                              activeThumbColor: TarseenColors.primary,
                               title: const Text(
                                 'Enable Script Bypass',
-                                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14,
+                                ),
                               ),
                               subtitle: const Text(
-                                'Skip alphabet basics and immediately start reading vocalized Naskh with full Tashkeel.',
-                                style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                                'Skip alphabet basics and jump directly into vocalized Naskh & spoken tracks.',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: TarseenColors.ink2,
+                                ),
                               ),
                               value: _enableScriptBypass,
-                              onChanged: (val) => setState(() => _enableScriptBypass = val),
+                              onChanged: (val) =>
+                                  setState(() => _enableScriptBypass = val),
                             ),
                           ],
                         ],
@@ -323,13 +403,12 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
                   ),
                   const SizedBox(height: 28),
 
-                  // Step 3: Shared Cognates Preview
                   Text(
                     '3. SHARED COGNATES UNLOCKED (${_selectedLanguage.code.toUpperCase()})',
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF0284C7),
+                      color: TarseenColors.primary,
                       letterSpacing: 1.1,
                     ),
                   ),
@@ -337,13 +416,12 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
                   ...cognates.map((c) => _buildCognateCard(context, c)),
                   const SizedBox(height: 28),
 
-                  // Step 4: Daily Habit Goal
                   const Text(
                     '4. DAILY MICRO-HABIT TARGET',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF0284C7),
+                      color: TarseenColors.primary,
                       letterSpacing: 1.1,
                     ),
                   ),
@@ -359,17 +437,14 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
                   ),
                   const SizedBox(height: 36),
 
-                  // Final Action
-                  SizedBox(
-                    height: 52,
-                    child: FilledButton.icon(
-                      onPressed: () => widget.onLanguageConfirmed(_selectedLanguage),
-                      icon: const Icon(Icons.arrow_forward_rounded),
-                      label: Text(
+                  TactileButton(
+                    label:
                         'Start Learning with ${_selectedLanguage.name.toUpperCase()}',
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                      ),
-                    ),
+                    icon: Icons.arrow_forward_rounded,
+                    expand: true,
+                    padding: const EdgeInsets.symmetric(vertical: 15),
+                    onPressed: () =>
+                        widget.onLanguageConfirmed(_selectedLanguage),
                   ),
                 ],
               ),
@@ -385,14 +460,14 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
     return Expanded(
       child: InkWell(
         onTap: () => setState(() => _dailyGoalMinutes = minutes),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
           decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFF0284C7).withValues(alpha: 0.1) : Colors.white,
-            borderRadius: BorderRadius.circular(12),
+            color: isSelected ? TarseenColors.primarySoft : TarseenColors.surface,
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: isSelected ? const Color(0xFF0284C7) : const Color(0xFFCBD5E1),
+              color: isSelected ? TarseenColors.primary : TarseenColors.line,
               width: isSelected ? 2 : 1,
             ),
           ),
@@ -403,13 +478,13 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 13,
-                  color: isSelected ? const Color(0xFF0284C7) : const Color(0xFF0F172A),
+                  color: isSelected ? TarseenColors.onPrimarySoft : TarseenColors.ink,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 subtitle,
-                style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                style: const TextStyle(fontSize: 11, color: TarseenColors.ink2),
               ),
             ],
           ),
@@ -429,9 +504,9 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                color: TarseenColors.surface2,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: TarseenColors.line),
               ),
               child: Directionality(
                 textDirection: TextDirection.rtl,
@@ -440,7 +515,7 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
                   style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF0284C7),
+                    color: TarseenColors.primary,
                   ),
                 ),
               ),
@@ -450,34 +525,29 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         '${c.transliteration} = ${c.nativeScript}',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                          color: TarseenColors.ink,
+                        ),
                       ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFECFDF5),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          'Meaning: ${c.meaning}',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF059669),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                      TarseenBadge(
+                        label: 'Meaning: ${c.meaning}',
+                        background: TarseenColors.primarySoft,
                       ),
                     ],
                   ),
                   const SizedBox(height: 4),
                   Text(
                     c.etymologyBridge,
-                    style: const TextStyle(fontSize: 12, color: Color(0xFF475569)),
+                    style: const TextStyle(fontSize: 12, color: TarseenColors.ink2),
                   ),
                 ],
               ),
@@ -490,10 +560,14 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
 
   String _getTrackTitle(NativeLanguage lang) {
     switch (lang) {
+      case NativeLanguage.arabic:
+        return 'Bidirectional Muslim-World Track: Learn Dari, Persian, Pashto & Urdu';
       case NativeLanguage.urdu:
         return 'Script Bypass: Perso-Arabic Eye-Training Track';
       case NativeLanguage.persian:
         return 'Script Bypass: Broken Plural & Gender Scaffolding Track';
+      case NativeLanguage.dari:
+        return 'Script Bypass: Kabuli Dari ↔ Arabic Register Bridge';
       case NativeLanguage.pashto:
         return 'Script Bypass: Pharyngeal Consonants & Form I-X Track';
       case NativeLanguage.turkish:
@@ -505,12 +579,16 @@ class _OnboardingDiagnosticScreenState extends State<OnboardingDiagnosticScreen>
 
   String _getTrackDescription(NativeLanguage lang) {
     switch (lang) {
+      case NativeLanguage.arabic:
+        return 'Learn daily spoken Kabuli Dari, Persian, Pashto, or Urdu directly through Arabic without English intermediation, preserving authentic regional vowels and retroflex consonants.';
       case NativeLanguage.urdu:
-        return 'Since you already read Nastaliq script (~35% shared vocabulary), the alphabet drills are bypassed. Focus on transition to vocalized Naskh, emphatic Makhārij (ص، ض، ط، ظ، ع، ح), and grammatical gender contrasts.';
+        return 'Since you already read Nastaliq script (~35% shared vocabulary), the alphabet drills are bypassed. Focus on vocalized Naskh, emphatic Makhārij, and grammatical gender contrasts.';
       case NativeLanguage.persian:
-        return 'Leverages 40-50% lexical overlap and existing mastery of Arabic broken plurals (Jamʿ Takseer). Training accelerates directly into binary gender assignment and dual declensions.';
+        return 'Leverages 40-50% lexical overlap and existing mastery of Arabic broken plurals (Jamʿ Takseer), while keeping daily spoken Arabic dialects strictly separate from Quranic prose.';
+      case NativeLanguage.dari:
+        return 'Uses authentic Kabuli Dari explanations and shared lexicon to master Quranic Arabic or spoken dialects without routing through English.';
       case NativeLanguage.pashto:
-        return 'Leverages 30-35% lexical overlap. Filters out regional Pashto retroflex consonants and focuses on 28 core classical consonants, throat articulation, and triliteral root molds.';
+        return 'Leverages 30-35% lexical overlap. Filters out regional Pashto retroflex consonants during Arabic drills while focusing on 28 classical consonants and triliteral root molds.';
       case NativeLanguage.turkish:
         return 'Taught 100% through familiar daily loanwords (Kitap, Kalem, Mahkeme, Devlet, Mektep) while contrasting Turkish agglutinative suffixes with non-concatenative root-and-pattern morphology.';
       case NativeLanguage.english:

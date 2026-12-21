@@ -2,7 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Positional slot in an Arabic morphological template (Awzan)
+/// Positional slot in an Arabic / Perso-Arabic morphological template (Awzan)
 enum SlotPosition {
   isolated,
   initial,
@@ -10,12 +10,15 @@ enum SlotPosition {
   finalPosition,
 }
 
-/// Bidirectional (Bidi) text isolation and script differentiation utility.
+/// Bidirectional (Bidi) text isolation and script differentiation utility for Tarseen.
 ///
-/// Designed specifically for cross-language Arabic learning across:
-/// - LTR bridge languages: English (`en`), Turkish (`tr`)
-/// - RTL bridge languages: Urdu (`ur`), Persian/Dari (`fa`), Pashto (`ps`)
+/// Supports cross-language learning across:
+/// - LTR languages: English (`en`), Turkish (`tr`)
+/// - RTL languages: Arabic (`ar`), Urdu (`ur`), Persian (`fa`), Dari (`prs`), Pashto (`ps`)
 class BidiHelper {
+  /// Unicode Left-to-Right Isolate (LRI)
+  static const String lri = '\u2066';
+
   /// Unicode Right-to-Left Isolate (RLI)
   static const String rli = '\u2067';
 
@@ -34,24 +37,20 @@ class BidiHelper {
     'ا', 'أ', 'إ', 'آ', 'ٱ', 'د', 'ذ', 'ډ', 'ر', 'ز', 'ژ', 'ړ', 'ږ', 'ڑ', 'و', 'ؤ', 'ة',
   };
 
-  /// Returns true if the bridge language is written in Right-to-Left (RTL) script.
+  /// Returns true if the language is written in Right-to-Left (RTL) script.
   static bool isRtlBridgeLanguage(String langCode) {
     final code = langCode.toLowerCase().trim();
-    return code == 'ur' || code == 'fa' || code == 'ps';
+    return code == 'ar' || code == 'ur' || code == 'fa' || code == 'prs' || code == 'ps';
   }
 
-  /// Returns the paragraph text direction for a given bridge language.
+  /// Returns the paragraph text direction for a given language code.
   static TextDirection getTextDirection(String langCode) {
     return isRtlBridgeLanguage(langCode) ? TextDirection.rtl : TextDirection.ltr;
   }
 
-  /// Isolates inline Arabic text within LTR bridge sentences (`en`, `tr`)
-  /// using Unicode directional isolate characters \u2067 (RLI) and \u2069 (PDI).
-  ///
-  /// For RTL bridge languages (`ur`, `fa`, `ps`), returns the text unmodified
-  /// without redundant isolate markers to preserve natural Perso-Arabic text flow.
-  ///
-  /// Handles empty, whitespace-only, and already-isolated inputs gracefully.
+  /// Isolates inline RTL target text (Arabic, Persian, Dari, Pashto, Urdu) inside
+  /// LTR bridge sentences (`en`, `tr`) using Unicode RLI/PDI.
+  /// For RTL bridge languages, returns text unmodified for natural RTL flow.
   static String isolateArabicSpan(String arabicText, {required String bridgeLanguage}) {
     if (arabicText.trim().isEmpty) {
       return arabicText;
@@ -65,25 +64,31 @@ class BidiHelper {
     return '$rli$arabicText$pdi';
   }
 
+  /// Generalized bidi isolate helper for any `(targetLanguage, bridgeLanguage)` pair.
+  /// Wraps opposite-direction inline tokens in RLI/PDI or LRI/PDI while leaving
+  /// same-direction pairs (e.g., Persian <-> Arabic or Dari <-> Pashto) clean.
+  static String isolateTargetSpan(
+    String targetText, {
+    required String targetLanguage,
+    required String bridgeLanguage,
+  }) {
+    if (targetText.trim().isEmpty) return targetText;
+    final targetRtl = isRtlBridgeLanguage(targetLanguage);
+    final bridgeRtl = isRtlBridgeLanguage(bridgeLanguage);
+    if (targetRtl == bridgeRtl) return targetText;
+    final open = targetRtl ? rli : lri;
+    if (targetText.startsWith(open) && targetText.endsWith(pdi)) {
+      return targetText;
+    }
+    return '$open$targetText$pdi';
+  }
+
   /// Tatweel (\u0640) glyph-shaping helper for Brilliant-style drag-and-drop sandboxes.
-  ///
-  /// Previews how an isolated root letter connects when positioned in:
-  /// - [SlotPosition.isolated]: Plain letter (e.g., 'ك')
-  /// - [SlotPosition.initial]: Letter with trailing tatweel (e.g., 'كـ')
-  /// - [SlotPosition.medial]: Letter surrounded by tatweels (e.g., 'ـكـ')
-  /// - [SlotPosition.finalPosition]: Letter with leading tatweel (e.g., 'ـك')
-  ///
-  /// Robustly strips Tashkeel diacritics when evaluating connectivity, respects
-  /// non-connecting letters (Alif, Dal, Dhal, Ra, Zay, Waw), and correctly treats
-  /// isolated Hamza (ء) which never takes Tatweel ligatures in any position.
   static String formatSlotPreview(String letter, SlotPosition pos) {
     final clean = letter.trim();
     if (clean.isEmpty) return '';
 
-    // Strip diacritics to find base character for connectivity classification
     final baseChar = clean.replaceAll(diacriticsRegex, '');
-
-    // Isolated Hamza on the line (ء) never joins to preceding or succeeding letters
     if (baseChar == 'ء') {
       return clean;
     }
@@ -102,18 +107,12 @@ class BidiHelper {
     }
   }
 
-  /// Builds a stylized [InlineSpan] for a swapped-in Arabic target token inside
-  /// a Diglot Weave fading sentence:
-  ///
-  /// - In LTR bridge languages (`en`, `tr`), wraps the text with RLI/PDI
-  ///   and applies the vocalized Amiri Naskh font with primary theme color.
-  /// - In RTL bridge languages (`ur`, `fa`, `ps`), styles the word with the `Amiri`
-  ///   font alongside a subtle background pill and underline to visually differentiate
-  ///   it from NotoNastaliqUrdu / Persian / Pashto bridge text.
+  /// Builds a stylized [InlineSpan] for a swapped-in target token inside a Diglot Weave sentence.
   static InlineSpan buildDiglotTokenSpan({
     required BuildContext context,
     required String surfaceArabic,
     required String bridgeLanguage,
+    String targetLanguage = 'ar',
     VoidCallback? onTap,
     Color? highlightColor,
   }) {
@@ -121,33 +120,44 @@ class BidiHelper {
     final theme = Theme.of(context);
     final accent = highlightColor ?? theme.colorScheme.primary;
 
-    final displayText = isRtl ? surfaceArabic : isolateArabicSpan(surfaceArabic, bridgeLanguage: bridgeLanguage);
-
-    final arabicTextStyle = GoogleFonts.amiri(
-      fontSize: 19,
-      fontWeight: FontWeight.w700,
-      color: accent,
-      backgroundColor: isRtl ? accent.withValues(alpha: 0.08) : null,
-      decoration: isRtl ? TextDecoration.underline : TextDecoration.none,
-      decorationColor: accent.withValues(alpha: 0.6),
-      decorationThickness: 2,
+    final displayText = isolateTargetSpan(
+      surfaceArabic,
+      targetLanguage: targetLanguage,
+      bridgeLanguage: bridgeLanguage,
     );
+
+    final targetTextStyle = isRtlBridgeLanguage(targetLanguage)
+        ? GoogleFonts.amiri(
+            fontSize: 19,
+            fontWeight: FontWeight.w700,
+            color: accent,
+            backgroundColor: isRtl ? accent.withValues(alpha: 0.08) : null,
+            decoration: isRtl ? TextDecoration.underline : TextDecoration.none,
+            decorationColor: accent.withValues(alpha: 0.6),
+            decorationThickness: 2,
+          )
+        : GoogleFonts.plusJakartaSans(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: accent,
+            backgroundColor: accent.withValues(alpha: 0.08),
+          );
 
     if (onTap != null) {
       return TextSpan(
         text: displayText,
-        style: arabicTextStyle,
+        style: targetTextStyle,
         recognizer: TapGestureRecognizer()..onTap = onTap,
       );
     }
 
     return TextSpan(
       text: displayText,
-      style: arabicTextStyle,
+      style: targetTextStyle,
     );
   }
 
-  /// Returns the appropriate typography for bridge language text.
+  /// Returns appropriate typography for bridge or target language text.
   static TextStyle getBridgeTextStyle({
     required BuildContext context,
     required String bridgeLanguage,
@@ -163,7 +173,7 @@ class BidiHelper {
         color: color,
         height: 1.8,
       );
-    } else if (lang == 'fa' || lang == 'ps') {
+    } else if (lang == 'ar' || lang == 'fa' || lang == 'prs' || lang == 'ps') {
       return GoogleFonts.amiri(
         fontSize: fontSize + 2,
         fontWeight: fontWeight,
@@ -171,7 +181,7 @@ class BidiHelper {
         height: 1.6,
       );
     }
-    return GoogleFonts.notoSans(
+    return GoogleFonts.plusJakartaSans(
       fontSize: fontSize,
       fontWeight: fontWeight,
       color: color,
