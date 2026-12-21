@@ -916,7 +916,9 @@ class SeedV2Data {
     ),
   ];
 
-  static const List<UnitSeed> units = [
+  static final List<UnitSeed> units = _buildUnits();
+
+  static const List<UnitSeed> _baseUnits = [
     UnitSeed(
       id: 'unit_lev_fa_1',
       courseId: 'course_ar_lev_from_fa',
@@ -955,7 +957,9 @@ class SeedV2Data {
     ),
   ];
 
-  static const List<LessonSeed> lessons = [
+  static final List<LessonSeed> lessons = _buildLessons();
+
+  static const List<LessonSeed> _baseLessons = [
     LessonSeed(
       id: 'lesson_lev_fa_1',
       unitId: 'unit_lev_fa_1',
@@ -1014,9 +1018,11 @@ class SeedV2Data {
     ),
   ];
 
-  static final List<LessonStepSeed> lessonSteps = [
+  static final List<LessonStepSeed> lessonSteps = _buildLessonSteps();
+
+  static const List<LessonStepSeed> _baseLessonSteps = [
     // Course 1: Persian -> Levantine Arabic (Lesson 1)
-    const LessonStepSeed(
+    LessonStepSeed(
       id: 'step_lev_fa_1_1',
       lessonId: 'lesson_lev_fa_1',
       orderIndex: 0,
@@ -1028,7 +1034,7 @@ class SeedV2Data {
         'contrast_note': 'MSA formal equivalent: أُرِيدُ (urīdu)',
       },
     ),
-    const LessonStepSeed(
+    LessonStepSeed(
       id: 'step_lev_fa_1_2',
       lessonId: 'lesson_lev_fa_1',
       orderIndex: 1,
@@ -1043,7 +1049,7 @@ class SeedV2Data {
         'lexeme_ids': ['lex_ar_lev_office'],
       },
     ),
-    const LessonStepSeed(
+    LessonStepSeed(
       id: 'step_lev_fa_1_3',
       lessonId: 'lesson_lev_fa_1',
       orderIndex: 2,
@@ -1055,7 +1061,7 @@ class SeedV2Data {
         'lexeme_ids': ['lex_ar_lev_want', 'lex_ar_lev_coffee', 'lex_ar_lev_now'],
       },
     ),
-    const LessonStepSeed(
+    LessonStepSeed(
       id: 'step_lev_fa_1_4',
       lessonId: 'lesson_lev_fa_1',
       orderIndex: 3,
@@ -1068,7 +1074,7 @@ class SeedV2Data {
         'correct_answer': 'قهوه',
       },
     ),
-    const LessonStepSeed(
+    LessonStepSeed(
       id: 'step_lev_fa_1_5',
       lessonId: 'lesson_lev_fa_1',
       orderIndex: 4,
@@ -1082,7 +1088,7 @@ class SeedV2Data {
       },
     ),
     // Course 1: Lesson 2
-    const LessonStepSeed(
+    LessonStepSeed(
       id: 'step_lev_fa_2_1',
       lessonId: 'lesson_lev_fa_2',
       orderIndex: 0,
@@ -1095,7 +1101,7 @@ class SeedV2Data {
       },
     ),
     // Course 2: Persian -> Quranic Arabic
-    const LessonStepSeed(
+    LessonStepSeed(
       id: 'step_qur_fa_1_1',
       lessonId: 'lesson_qur_fa_1',
       orderIndex: 0,
@@ -1106,7 +1112,7 @@ class SeedV2Data {
         'lexeme_ids': ['lex_ar_quranic_book', 'lex_ar_quranic_scholar'],
       },
     ),
-    const LessonStepSeed(
+    LessonStepSeed(
       id: 'step_qur_fa_1_2',
       lessonId: 'lesson_qur_fa_1',
       orderIndex: 1,
@@ -1120,7 +1126,7 @@ class SeedV2Data {
       },
     ),
     // Course 3: Urdu -> MSA
-    const LessonStepSeed(
+    LessonStepSeed(
       id: 'step_msa_ur_1_1',
       lessonId: 'lesson_msa_ur_1',
       orderIndex: 0,
@@ -1131,7 +1137,7 @@ class SeedV2Data {
         'lexeme_ids': ['lex_ar_msa_book', 'lex_ar_msa_office'],
       },
     ),
-    const LessonStepSeed(
+    LessonStepSeed(
       id: 'step_msa_ur_1_2',
       lessonId: 'lesson_msa_ur_1',
       orderIndex: 1,
@@ -1144,7 +1150,7 @@ class SeedV2Data {
       },
     ),
     // Course 4: English -> Quranic Arabic
-    const LessonStepSeed(
+    LessonStepSeed(
       id: 'step_qur_en_1_1',
       lessonId: 'lesson_qur_en_1',
       orderIndex: 0,
@@ -1155,7 +1161,7 @@ class SeedV2Data {
         'lexeme_ids': ['lex_ar_quranic_book', 'lex_ar_quranic_read'],
       },
     ),
-    const LessonStepSeed(
+    LessonStepSeed(
       id: 'step_qur_en_1_2',
       lessonId: 'lesson_qur_en_1',
       orderIndex: 1,
@@ -1170,7 +1176,7 @@ class SeedV2Data {
       },
     ),
     // Course 5: Arabic -> Kabuli Dari (Spoken)
-    const LessonStepSeed(
+    LessonStepSeed(
       id: 'step_prs_ar_1_1',
       lessonId: 'lesson_prs_ar_1',
       orderIndex: 0,
@@ -1181,7 +1187,7 @@ class SeedV2Data {
         'lexeme_ids': ['lex_prs_spoken_peace', 'lex_prs_spoken_want'],
       },
     ),
-    const LessonStepSeed(
+    LessonStepSeed(
       id: 'step_prs_ar_1_2',
       lessonId: 'lesson_prs_ar_1',
       orderIndex: 1,
@@ -1193,7 +1199,7 @@ class SeedV2Data {
         'lexeme_ids': ['lex_prs_spoken_peace', 'lex_prs_spoken_tea', 'lex_prs_spoken_want'],
       },
     ),
-    const LessonStepSeed(
+    LessonStepSeed(
       id: 'step_prs_ar_1_3',
       lessonId: 'lesson_prs_ar_1',
       orderIndex: 2,
@@ -1207,7 +1213,7 @@ class SeedV2Data {
       },
     ),
     // Course 6: Arabic -> Everyday Pashto
-    const LessonStepSeed(
+    LessonStepSeed(
       id: 'step_ps_ar_1_1',
       lessonId: 'lesson_ps_ar_1',
       orderIndex: 0,
@@ -1218,7 +1224,7 @@ class SeedV2Data {
         'lexeme_ids': ['lex_ps_spoken_peace', 'lex_ps_spoken_want', 'lex_ps_spoken_book'],
       },
     ),
-    const LessonStepSeed(
+    LessonStepSeed(
       id: 'step_ps_ar_1_2',
       lessonId: 'lesson_ps_ar_1',
       orderIndex: 1,
@@ -1231,6 +1237,98 @@ class SeedV2Data {
       },
     ),
   ];
+
+  // Register-isolated generator ensuring every course has 5–6 units and
+  // every unit has 15–18 lessons for complete end-to-end testing.
+  static List<UnitSeed> _buildUnits() {
+    final out = <UnitSeed>[..._baseUnits];
+    const extraUnitTitles = [
+      ('Script, Roots & Core Patterns', 'A1'),
+      ('Everyday Dialogues & Market', 'A1'),
+      ('Time, Places & Actions', 'A2'),
+      ('Stories & Contextual Reading', 'A2'),
+      ('Fluency & Mastery Review', 'B1'),
+    ];
+    for (final course in courses) {
+      final isFlagship = course.targetRegisterId == 'ar-quranic';
+      final targetUnitCount = isFlagship ? 6 : 5;
+      final existing = out.where((u) => u.courseId == course.id).length;
+      for (var u = existing; u < targetUnitCount; u++) {
+        final meta = extraUnitTitles[(u - 1) % extraUnitTitles.length];
+        out.add(UnitSeed(
+          id: 'unit_${course.id}_${u + 1}',
+          courseId: course.id,
+          orderIndex: u,
+          title: 'Unit ${u + 1}: ${meta.$1}',
+          cefrTag: meta.$2,
+        ));
+      }
+    }
+    return out;
+  }
+
+  static List<LessonSeed> _buildLessons() {
+    final out = <LessonSeed>[..._baseLessons];
+    const types = ['concept', 'drill', 'story', 'drill', 'concept', 'review'];
+    const labels = [
+      'Root Discovery',
+      'Pattern Practice',
+      'Contextual Story',
+      'Quick Recall',
+      'Dialogue Builder',
+      'Unit Checkpoint',
+    ];
+    for (final unit in units) {
+      final course = courses.firstWhere((c) => c.id == unit.courseId);
+      final targetLessonCount =
+          course.targetRegisterId == 'ar-quranic' ? 18 : 15;
+      final existing = out.where((l) => l.unitId == unit.id).length;
+      for (var i = existing; i < targetLessonCount; i++) {
+        final lType = types[i % types.length];
+        final lLabel = labels[i % labels.length];
+        out.add(LessonSeed(
+          id: 'lesson_${unit.id}_${i + 1}',
+          unitId: unit.id,
+          orderIndex: i,
+          title: '${unit.orderIndex + 1}.${i + 1} $lLabel',
+          lessonType: lType,
+          xpReward: lType == 'review' ? 30 : 20,
+        ));
+      }
+    }
+    return out;
+  }
+
+  static List<LessonStepSeed> _buildLessonSteps() {
+    final out = <LessonStepSeed>[..._baseLessonSteps];
+    final existingLessonIds = {for (final s in _baseLessonSteps) s.lessonId};
+    final unitById = {for (final u in units) u.id: u};
+    final courseById = {for (final c in courses) c.id: c};
+    final lexemeByRegister = <String, String>{};
+    for (final lex in lexemes) {
+      lexemeByRegister.putIfAbsent(lex.registerId, () => lex.id);
+    }
+    for (final lesson in lessons) {
+      if (existingLessonIds.contains(lesson.id)) continue;
+      final unit = unitById[lesson.unitId];
+      if (unit == null) continue;
+      final course = courseById[unit.courseId];
+      if (course == null) continue;
+      final lexId = lexemeByRegister[course.targetRegisterId];
+      if (lexId == null) continue;
+      out.add(LessonStepSeed(
+        id: 'step_${lesson.id}_1',
+        lessonId: lesson.id,
+        orderIndex: 0,
+        stepType: 'concept_card',
+        payload: {
+          'prompt': lesson.title,
+          'lexeme_ids': [lexId],
+        },
+      ));
+    }
+    return out;
+  }
 
   static const List<VoiceProfileSeed> voiceProfiles = [
     VoiceProfileSeed(

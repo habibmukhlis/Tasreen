@@ -34,7 +34,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Root Lab · Brilliant Morphology Sandbox'), findsOneWidget);
+      expect(find.text('Practice Hub'), findsOneWidget);
       expect(find.text('Stage A: Cursive Slot Assembly'), findsOneWidget);
       expect(find.text('Stage B: Algebraic Deduction'), findsOneWidget);
 

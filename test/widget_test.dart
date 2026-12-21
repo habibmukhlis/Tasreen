@@ -93,8 +93,24 @@ void main() {
             .first,
       );
       expect(directionality.textDirection, equals(TextDirection.rtl));
+      expect(find.byIcon(Icons.swap_horiz_rounded), findsNothing);
 
-      await tester.tap(find.byIcon(Icons.swap_horiz_rounded));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme(),
+          home: AdaptiveAppShell(
+            selectedIndex: 0,
+            onDestinationSelected: (_) {},
+            bridgeLanguage: NativeLanguage.urdu,
+            dailyStreak: 14,
+            totalXp: 1240,
+            textDirection: TextDirection.ltr,
+            onToggleDirection: () {},
+            onChangeLanguage: () {},
+            child: const Center(child: Text('Toggle Test Content')),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
       directionality = tester.widget<Directionality>(
@@ -150,6 +166,8 @@ void main() {
             totalXp: 450,
             onToggleDirection: () {},
             onChangeLanguage: () {},
+            onOpenLearningJourney: () {},
+            onOpenSettings: () {},
             child: const Center(child: Text('Main Workspace Canvas')),
           ),
         ),
@@ -158,11 +176,16 @@ void main() {
       expect(find.byType(NavigationBar), findsNothing);
       expect(find.text('Tarseen · ترصين'), findsOneWidget);
       expect(find.text('Path'), findsOneWidget);
-      expect(find.text('Root Lab'), findsOneWidget);
+      expect(find.text('Practice'), findsOneWidget);
+      expect(find.text('Adventures'), findsOneWidget);
+      expect(find.text('Profile'), findsOneWidget);
+      expect(find.text('Learning Journey'), findsOneWidget);
+      expect(find.text('Settings'), findsOneWidget);
+      expect(find.text('More'), findsNothing);
+      expect(find.byIcon(Icons.swap_horiz_rounded), findsNothing);
 
-      expect(find.text('Live Root & Wazn Inspector'), findsOneWidget);
-      expect(find.text('Active Root Core'), findsOneWidget);
-      expect(find.text('ك · ت · ب'), findsOneWidget);
+      expect(find.text('Live Root & Wazn Inspector'), findsNothing);
+      expect(find.text('Active Root Core'), findsNothing);
 
       final directionality = tester.widget<Directionality>(
         find
@@ -257,22 +280,16 @@ void main() {
       await tester.pumpAndSettle();
 
       // Default course is Persian -> Levantine Daily Spoken Arabic
-      expect(find.text('عربی شامی روزمره (از فارسی)'), findsOneWidget);
-      expect(find.text('Daily Spoken Track'), findsOneWidget);
+      expect(find.byKey(const Key('path_unit_selector')), findsOneWidget);
+      expect(find.byKey(const Key('path_course_selector')), findsNothing);
+      expect(find.byKey(const Key('path_language_selector')), findsNothing);
 
-      // Switch to Arabic -> Kabuli Dari spoken course
-      await tester.tap(find.text('AR → prs-spoken'));
+      // Launch the first lesson directly from the unit card / path
+      expect(find.text('گفتن «می‌خوام» با بَدِّی'), findsOneWidget);
+      await tester.tap(find.text('گفتن «می‌خوام» با بَدِّی'));
       await tester.pumpAndSettle();
 
-      expect(find.text('الدرية الكابلية اليومية (من العربية)'), findsOneWidget);
-      expect(find.text('قول «أريد شاياً» بالدرية الكابلية'), findsOneWidget);
-
-      // Launch the lesson
-      await tester.tap(find.text('قول «أريد شاياً» بالدرية الكابلية'));
-      await tester.pumpAndSettle();
-
-      // First step is a Brilliant concept_card in native Arabic (no English intermediation)
-      expect(find.text('تعرّف على التعبير اليومي في درية كابل:'), findsOneWidget);
+      // First step is a Brilliant concept_card
       expect(find.text('Got it'), findsOneWidget);
 
       await tester.tap(find.text('Got it'));

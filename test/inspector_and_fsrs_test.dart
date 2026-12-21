@@ -57,10 +57,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Live Root & Wazn Inspector'), findsOneWidget);
-      expect(find.text('Active Root Core'), findsOneWidget);
-      expect(find.text('ك · ت · ب'), findsOneWidget);
-      expect(find.text('مَفْعَل'), findsOneWidget);
+      expect(find.text('Live Root & Wazn Inspector'), findsNothing);
+      expect(find.text('Active Root Core'), findsNothing);
 
       TextSpan? alimSpan;
       for (final element in tester.elementList(find.byType(RichText))) {
@@ -85,8 +83,6 @@ void main() {
       expect(updatedState.pattern?.patternNameArabic, equals('فَاعِل'));
       expect(updatedState.rootDerivatives.isNotEmpty, isTrue);
 
-      expect(find.text('ع · ل · م'), findsOneWidget);
-      expect(find.text('فَاعِل'), findsOneWidget);
       expect(find.text('Got it'), findsNothing);
     });
 

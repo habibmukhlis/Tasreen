@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/seed/seed_data.dart';
 import '../../../core/localization/bidi_helper.dart';
+import '../../../core/theme/tarseen_theme.dart';
 import '../../../models/arabic_models.dart';
 
 /// Deduction Puzzle Model for Stage B
@@ -417,12 +418,16 @@ class RootLabViewState extends State<RootLabView> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 800),
           child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
             children: [
               _buildHeader(),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
+              _buildMilestoneBanner(),
+              const SizedBox(height: 14),
+              _buildProgressBar(),
+              const SizedBox(height: 18),
               _buildStageSelector(),
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
               if (_activeStage == 0) _buildStageAContent() else _buildStageBContent(),
             ],
           ),
@@ -438,13 +443,14 @@ class RootLabViewState extends State<RootLabView> {
           width: 48,
           height: 48,
           decoration: BoxDecoration(
-            color: const Color(0xFF0284C7).withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(12),
+            color: TarseenColors.primarySoft,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: TarseenColors.line),
           ),
           child: const Icon(
-            Icons.hub_rounded,
-            color: Color(0xFF0284C7),
-            size: 26,
+            Icons.fitness_center_rounded,
+            color: TarseenColors.primary,
+            size: 24,
           ),
         ),
         const SizedBox(width: 14),
@@ -453,25 +459,102 @@ class RootLabViewState extends State<RootLabView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Root Lab · Brilliant Morphology Sandbox',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                'Practice Hub',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: TarseenColors.ink,
+                ),
               ),
               Text(
-                'Interactive Radical Slot Assembly & Algebraic Awzan Deduction',
-                style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                'Interactive Root Assembly & Algebraic Awzan Deduction',
+                style: TextStyle(fontSize: 12, color: TarseenColors.ink2),
               ),
             ],
           ),
         ),
+        const SizedBox(width: 8),
+        TarseenBadge(
+          label: 'Step ${_activeStage + 1} of 2',
+          background: TarseenColors.primarySoft,
+          foreground: TarseenColors.onPrimarySoft,
+        ),
       ],
+    );
+  }
+
+  Widget _buildMilestoneBanner() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: TarseenColors.primarySoft,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: TarseenColors.line),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: const BoxDecoration(
+              color: TarseenColors.primary,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.workspace_premium_rounded,
+              color: Colors.white,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 12),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Milestone Reached',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: TarseenColors.onPrimarySoft,
+                  ),
+                ),
+                SizedBox(height: 2),
+                Text(
+                  'Assemble the triliteral root or deduce the Awzan pattern to strengthen FSRS recall.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: TarseenColors.onPrimarySoft,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProgressBar() {
+    final value = _activeStage == 0 ? (_isAssemblySolved ? 0.5 : 0.33) : 1.0;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(999),
+      child: LinearProgressIndicator(
+        value: value,
+        minHeight: 10,
+        backgroundColor: TarseenColors.surface2,
+        valueColor: const AlwaysStoppedAnimation(TarseenColors.primary),
+      ),
     );
   }
 
   Widget _buildStageSelector() {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
-        borderRadius: BorderRadius.circular(10),
+        color: TarseenColors.surface2,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: TarseenColors.line),
       ),
       padding: const EdgeInsets.all(4),
       child: Row(
@@ -479,12 +562,12 @@ class RootLabViewState extends State<RootLabView> {
           Expanded(
             child: InkWell(
               onTap: () => setState(() => _activeStage = 0),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(999),
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
-                  color: _activeStage == 0 ? Colors.white : Colors.transparent,
-                  borderRadius: BorderRadius.circular(8),
+                  color: _activeStage == 0 ? TarseenColors.surface : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
                   boxShadow: _activeStage == 0
                       ? [
                           BoxShadow(
@@ -501,7 +584,7 @@ class RootLabViewState extends State<RootLabView> {
                     Icon(
                       Icons.architecture_rounded,
                       size: 16,
-                      color: _activeStage == 0 ? const Color(0xFF0284C7) : const Color(0xFF64748B),
+                      color: _activeStage == 0 ? TarseenColors.primary : TarseenColors.ink2,
                     ),
                     const SizedBox(width: 6),
                     Flexible(
@@ -512,7 +595,7 @@ class RootLabViewState extends State<RootLabView> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: _activeStage == 0 ? FontWeight.bold : FontWeight.w500,
-                          color: _activeStage == 0 ? const Color(0xFF0284C7) : const Color(0xFF64748B),
+                          color: _activeStage == 0 ? TarseenColors.primary : TarseenColors.ink2,
                         ),
                       ),
                     ),
@@ -524,12 +607,12 @@ class RootLabViewState extends State<RootLabView> {
           Expanded(
             child: InkWell(
               onTap: () => setState(() => _activeStage = 1),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(999),
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
-                  color: _activeStage == 1 ? Colors.white : Colors.transparent,
-                  borderRadius: BorderRadius.circular(8),
+                  color: _activeStage == 1 ? TarseenColors.surface : Colors.transparent,
+                  borderRadius: BorderRadius.circular(999),
                   boxShadow: _activeStage == 1
                       ? [
                           BoxShadow(
@@ -546,7 +629,7 @@ class RootLabViewState extends State<RootLabView> {
                     Icon(
                       Icons.calculate_rounded,
                       size: 16,
-                      color: _activeStage == 1 ? const Color(0xFF0284C7) : const Color(0xFF64748B),
+                      color: _activeStage == 1 ? TarseenColors.primary : TarseenColors.ink2,
                     ),
                     const SizedBox(width: 6),
                     Flexible(
@@ -557,7 +640,7 @@ class RootLabViewState extends State<RootLabView> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: _activeStage == 1 ? FontWeight.bold : FontWeight.w500,
-                          color: _activeStage == 1 ? const Color(0xFF0284C7) : const Color(0xFF64748B),
+                          color: _activeStage == 1 ? TarseenColors.primary : TarseenColors.ink2,
                         ),
                       ),
                     ),
@@ -581,7 +664,7 @@ class RootLabViewState extends State<RootLabView> {
       children: [
         // Target Root and Pattern Picker Row
         Card(
-          color: const Color(0xFFF8FAFC),
+          color: const Color(0xFFE7F2DF),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -589,11 +672,11 @@ class RootLabViewState extends State<RootLabView> {
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.tune_rounded, size: 16, color: Color(0xFF0284C7)),
+                    Icon(Icons.tune_rounded, size: 16, color: Color(0xFF538900)),
                     SizedBox(width: 6),
                     Text(
                       'Target Root & Wazn Mold Selection',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF0284C7)),
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF538900)),
                     ),
                   ],
                 ),
@@ -666,10 +749,10 @@ class RootLabViewState extends State<RootLabView> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(color: const Color(0xFFD8E0D1)),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+                color: const Color(0xFF1A260E).withValues(alpha: 0.04),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -685,11 +768,11 @@ class RootLabViewState extends State<RootLabView> {
                     children: [
                       Text(
                         'Target Mold: ${_selectedPattern.patternNameArabic} (${_selectedPattern.transliteration})',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A)),
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF1A260E)),
                       ),
                       Text(
                         'Template: ${_selectedPattern.slotTemplate}',
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                        style: const TextStyle(fontSize: 12, color: Color(0xFF586251)),
                       ),
                     ],
                   ),
@@ -722,7 +805,7 @@ class RootLabViewState extends State<RootLabView> {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Radical Letter Bank (Tap or Drag into RTL Slots [R1], [R2], [R3]):',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF586251)),
                 ),
               ),
               const SizedBox(height: 12),
@@ -736,13 +819,13 @@ class RootLabViewState extends State<RootLabView> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFFF0FDF4),
+              color: const Color(0xFFD7F3C2),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFBBF7D0)),
+              border: Border.all(color: const Color(0xFF538900)),
             ),
             child: Row(
               children: [
-                const Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A)),
+                const Icon(Icons.check_circle_rounded, color: Color(0xFF217B44)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -750,11 +833,11 @@ class RootLabViewState extends State<RootLabView> {
                     children: [
                       const Text(
                         'Orthographic Resolution Complete!',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF15803D)),
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF217B44)),
                       ),
                       Text(
                         'Root [ $rootLettersFormatted ] in ${_selectedPattern.patternNameArabic} resolved to $_canonicalWord with correct ligatures and orthography.',
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF166534)),
+                        style: const TextStyle(fontSize: 12, color: Color(0xFF1A260E)),
                       ),
                     ],
                   ),
@@ -815,17 +898,17 @@ class RootLabViewState extends State<RootLabView> {
             height: 90,
             decoration: BoxDecoration(
               color: isHovered
-                  ? const Color(0xFFE0F2FE)
+                  ? const Color(0xFFD7F3C2)
                   : placedLetter != null
-                      ? const Color(0xFFF8FAFC)
-                      : const Color(0xFFF1F5F9),
+                      ? const Color(0xFFE7F2DF)
+                      : const Color(0xFFE7F2DF),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: isHovered
-                    ? const Color(0xFF0284C7)
+                    ? const Color(0xFF538900)
                     : placedLetter != null
-                        ? const Color(0xFF0284C7)
-                        : const Color(0xFFCBD5E1),
+                        ? const Color(0xFF538900)
+                        : const Color(0xFFD8E0D1),
                 width: placedLetter != null ? 2 : 1.5,
               ),
             ),
@@ -840,7 +923,7 @@ class RootLabViewState extends State<RootLabView> {
                     style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF94A3B8),
+                      color: Color(0xFF586251),
                     ),
                   ),
                 ),
@@ -850,13 +933,13 @@ class RootLabViewState extends State<RootLabView> {
                     style: GoogleFonts.amiri(
                       fontSize: 34,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF0284C7),
+                      color: const Color(0xFF538900),
                     ),
                   )
                 else
                   const Icon(
                     Icons.add_rounded,
-                    color: Color(0xFF94A3B8),
+                    color: Color(0xFF586251),
                     size: 24,
                   ),
               ],
@@ -873,11 +956,11 @@ class RootLabViewState extends State<RootLabView> {
       key: const ValueKey('resolved_canonical_word'),
       padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: const Color(0xFF1A260E),
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0284C7).withValues(alpha: 0.25),
+            color: const Color(0xFF538900).withValues(alpha: 0.25),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -899,7 +982,7 @@ class RootLabViewState extends State<RootLabView> {
           const SizedBox(height: 6),
           Text(
             '${_selectedRoot.rootLetters} · ${_selectedPattern.transliteration}',
-            style: const TextStyle(fontSize: 13, color: Color(0xFF94A3B8), fontWeight: FontWeight.w500),
+            style: const TextStyle(fontSize: 13, color: Color(0xFF586251), fontWeight: FontWeight.w500),
           ),
         ],
       ),
@@ -925,7 +1008,7 @@ class RootLabViewState extends State<RootLabView> {
                   width: 68,
                   height: 68,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0284C7),
+                    color: const Color(0xFF538900),
                     borderRadius: BorderRadius.circular(14),
                     boxShadow: [
                       BoxShadow(
@@ -962,9 +1045,9 @@ class RootLabViewState extends State<RootLabView> {
         width: 72,
         height: 72,
         decoration: BoxDecoration(
-          color: const Color(0xFFF8FAFC),
+          color: const Color(0xFFE7F2DF),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFCBD5E1), width: 1.5),
+          border: Border.all(color: const Color(0xFFD8E0D1), width: 1.5),
         ),
         child: Stack(
           alignment: Alignment.center,
@@ -975,12 +1058,12 @@ class RootLabViewState extends State<RootLabView> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE2E8F0),
+                  color: const Color(0xFFD8E0D1),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
                   '$shortcutNum',
-                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF475569)),
+                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF586251)),
                 ),
               ),
             ),
@@ -989,7 +1072,7 @@ class RootLabViewState extends State<RootLabView> {
               style: GoogleFonts.amiri(
                 fontSize: 32,
                 fontWeight: FontWeight.bold,
-                color: const Color(0xFF0F172A),
+                color: const Color(0xFF1A260E),
               ),
             ),
           ],
@@ -1012,7 +1095,7 @@ class RootLabViewState extends State<RootLabView> {
       children: [
         // Solved Equation Card
         Card(
-          color: const Color(0xFF0F172A),
+          color: const Color(0xFF1A260E),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -1021,14 +1104,14 @@ class RootLabViewState extends State<RootLabView> {
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.functions_rounded, size: 18, color: Color(0xFF38BDF8)),
+                    Icon(Icons.functions_rounded, size: 18, color: Color(0xFFD7F3C2)),
                     SizedBox(width: 8),
                     Text(
                       'Solved Morphological Equation',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
-                        color: Color(0xFF38BDF8),
+                        color: Color(0xFFD7F3C2),
                       ),
                     ),
                   ],
@@ -1059,10 +1142,10 @@ class RootLabViewState extends State<RootLabView> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(color: const Color(0xFFD8E0D1)),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+                color: const Color(0xFF1A260E).withValues(alpha: 0.04),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -1073,18 +1156,18 @@ class RootLabViewState extends State<RootLabView> {
             children: [
               const Row(
                 children: [
-                  Icon(Icons.psychology_rounded, size: 20, color: Color(0xFF0284C7)),
+                  Icon(Icons.psychology_rounded, size: 20, color: Color(0xFF538900)),
                   SizedBox(width: 8),
                   Text(
                     'Algebraic Deduction Challenge',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF0F172A)),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF1A260E)),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
               Text(
                 p.questionText,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF1E293B), height: 1.5),
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF1C3400), height: 1.5),
               ),
               const SizedBox(height: 24),
 
@@ -1094,24 +1177,24 @@ class RootLabViewState extends State<RootLabView> {
                 final isSelected = _selectedOptionIndex == idx;
                 final isCorrectChoice = option == p.correctAnswer;
 
-                Color borderColor = const Color(0xFFCBD5E1);
+                Color borderColor = const Color(0xFFD8E0D1);
                 Color bgColor = Colors.white;
-                Color textColor = const Color(0xFF0F172A);
+                Color textColor = const Color(0xFF1A260E);
 
                 if (_hasSubmittedAnswer) {
                   if (isCorrectChoice) {
-                    borderColor = const Color(0xFF16A34A);
-                    bgColor = const Color(0xFFF0FDF4);
-                    textColor = const Color(0xFF15803D);
+                    borderColor = const Color(0xFF217B44);
+                    bgColor = const Color(0xFFD7F3C2);
+                    textColor = const Color(0xFF217B44);
                   } else if (isSelected && !isCorrectChoice) {
-                    borderColor = const Color(0xFFDC2626);
-                    bgColor = const Color(0xFFFEF2F2);
-                    textColor = const Color(0xFFB91C1C);
+                    borderColor = const Color(0xFFBE423F);
+                    bgColor = const Color(0xFFFCECEC);
+                    textColor = const Color(0xFFBE423F);
                   }
                 } else if (isSelected) {
-                  borderColor = const Color(0xFF0284C7);
-                  bgColor = const Color(0xFFF0F9FF);
-                  textColor = const Color(0xFF0284C7);
+                  borderColor = const Color(0xFF538900);
+                  bgColor = const Color(0xFFD7F3C2);
+                  textColor = const Color(0xFF538900);
                 }
 
                 return Padding(
@@ -1132,7 +1215,7 @@ class RootLabViewState extends State<RootLabView> {
                             width: 28,
                             height: 28,
                             decoration: BoxDecoration(
-                              color: isSelected ? const Color(0xFF0284C7) : const Color(0xFFE2E8F0),
+                              color: isSelected ? const Color(0xFF538900) : const Color(0xFFD8E0D1),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             alignment: Alignment.center,
@@ -1141,7 +1224,7 @@ class RootLabViewState extends State<RootLabView> {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
-                                color: isSelected ? Colors.white : const Color(0xFF475569),
+                                color: isSelected ? Colors.white : const Color(0xFF586251),
                               ),
                             ),
                           ),
@@ -1161,9 +1244,9 @@ class RootLabViewState extends State<RootLabView> {
                           ),
                           if (_hasSubmittedAnswer) ...[
                             if (isCorrectChoice)
-                              const Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A))
+                              const Icon(Icons.check_circle_rounded, color: Color(0xFF217B44))
                             else if (isSelected)
-                              const Icon(Icons.cancel_rounded, color: Color(0xFFDC2626)),
+                              const Icon(Icons.cancel_rounded, color: Color(0xFFBE423F)),
                           ],
                         ],
                       ),
@@ -1180,7 +1263,7 @@ class RootLabViewState extends State<RootLabView> {
                   const Expanded(
                     child: Text(
                       'Shortcuts: 1-4 to select · Enter / Space to submit',
-                      style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+                      style: TextStyle(fontSize: 11, color: Color(0xFF586251)),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -1208,17 +1291,17 @@ class RootLabViewState extends State<RootLabView> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: _isAnswerCorrect == true ? const Color(0xFFF0FDF4) : const Color(0xFFFEF2F2),
+              color: _isAnswerCorrect == true ? const Color(0xFFD7F3C2) : const Color(0xFFFCECEC),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: _isAnswerCorrect == true ? const Color(0xFFBBF7D0) : const Color(0xFFFECACA),
+                color: _isAnswerCorrect == true ? const Color(0xFF538900) : const Color(0xFFBE423F),
               ),
             ),
             child: Row(
               children: [
                 Icon(
                   _isAnswerCorrect == true ? Icons.verified_rounded : Icons.info_outline_rounded,
-                  color: _isAnswerCorrect == true ? const Color(0xFF16A34A) : const Color(0xFFDC2626),
+                  color: _isAnswerCorrect == true ? const Color(0xFF217B44) : const Color(0xFFBE423F),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -1230,7 +1313,7 @@ class RootLabViewState extends State<RootLabView> {
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
-                          color: _isAnswerCorrect == true ? const Color(0xFF15803D) : const Color(0xFFB91C1C),
+                          color: _isAnswerCorrect == true ? const Color(0xFF217B44) : const Color(0xFFBE423F),
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -1240,7 +1323,7 @@ class RootLabViewState extends State<RootLabView> {
                             : 'The correct answer is ${p.correctAnswer} (${p.correctMeaning}) because it fits mold ${p.patternNameArabic}.',
                         style: TextStyle(
                           fontSize: 12,
-                          color: _isAnswerCorrect == true ? const Color(0xFF166534) : const Color(0xFF7F1D1D),
+                          color: _isAnswerCorrect == true ? const Color(0xFF1A260E) : const Color(0xFFBE423F),
                         ),
                       ),
                     ],
@@ -1258,10 +1341,10 @@ class RootLabViewState extends State<RootLabView> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: highlight ? const Color(0xFF0284C7) : const Color(0xFF1E293B),
+        color: highlight ? const Color(0xFF538900) : const Color(0xFF1C3400),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: highlight ? const Color(0xFF38BDF8) : const Color(0xFF334155),
+          color: highlight ? const Color(0xFFD7F3C2) : const Color(0xFF586251),
         ),
       ),
       child: Text(
@@ -1269,7 +1352,7 @@ class RootLabViewState extends State<RootLabView> {
         style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.bold,
-          color: highlight ? Colors.white : const Color(0xFFF1F5F9),
+          color: highlight ? Colors.white : const Color(0xFFE7F2DF),
         ),
       ),
     );

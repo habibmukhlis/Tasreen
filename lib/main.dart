@@ -7,11 +7,13 @@ import 'core/localization/bidi_helper.dart';
 import 'core/providers/tarseen_providers.dart';
 import 'core/router/adaptive_app_shell.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/language_picker_sheet.dart';
 import 'features/adventures/presentation/adventure_quests_view.dart';
 import 'features/kalaam_reader/presentation/kalaam_reader_view.dart';
 import 'features/learning_path/presentation/learning_map_view.dart';
 import 'features/onboarding/presentation/onboarding_screen.dart';
-import 'features/root_lab/presentation/root_lab_view.dart';
+import 'features/practice/presentation/personalised_practice_view.dart';
+import 'features/settings/presentation/more_popup_menu.dart';
 import 'features/settings/presentation/more_settings_view.dart';
 import 'models/arabic_models.dart';
 
@@ -21,8 +23,12 @@ typedef JuthoorApp = TarseenApp;
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize Linux and Windows audio playback pipeline out of the box
-  JustAudioMediaKit.ensureInitialized();
+  // Initialize Linux and Windows audio playback pipeline when native libmpv is present.
+  try {
+    JustAudioMediaKit.ensureInitialized();
+  } catch (e) {
+    debugPrint('[WARNING] Audio backend unavailable (install libmpv-dev on Linux): $e');
+  }
 
   final database = AppDatabase();
   // Ensure v1 and v2 seed datasets are initialized on startup
@@ -105,30 +111,69 @@ class _TarseenAppState extends ConsumerState<TarseenApp> {
         .updateBridgeLanguage('local_default_user', selected.code);
   }
 
-  Widget _buildActiveTabContent() {
+  void _openLanguagePicker(BuildContext navContext) {
+    // App Language is strictly isolated from the active course pack:
+    // changing it updates app localization/direction only and NEVER alters or overwrites the course.
+    showLanguagePickerSheet(
+      navContext,
+      currentLanguage: _nativeLanguage,
+      onSelected: (selected) async {
+        setState(() {
+          _nativeLanguage = selected;
+          _forceOverrideDirection = false;
+          _overriddenDirection = null;
+        });
+        await widget.database
+            .updateBridgeLanguage('local_default_user', selected.code);
+      },
+    );
+  }
+
+  Widget _buildActiveTabContent(BuildContext navContext) {
     switch (_selectedNavIndex) {
       case 0:
         return LearningMapView(
+          bridgeLanguage: _nativeLanguage,
+          onOpenLanguagePicker: () => _openLanguagePicker(navContext),
           onXpEarned: (xp) => setState(() => _totalXp += xp),
         );
       case 1:
-        return RootLabView(
+        return PersonalisedPracticeView(
           database: widget.database,
           bridgeLanguage: _nativeLanguage,
+          totalXp: _totalXp,
+          onOpenStories: () {
+            Navigator.of(navContext).push(
+              MaterialPageRoute(
+                builder: (_) => Scaffold(
+                  backgroundColor: const Color(0xFFF2F9ED),
+                  appBar: AppBar(
+                    title: const Text('Kalaam Stories'),
+                  ),
+                  body: KalaamDiglotReaderView(
+                    database: widget.database,
+                    bridgeLanguage: _nativeLanguage,
+                  ),
+                ),
+              ),
+            );
+          },
         );
       case 2:
-        return KalaamDiglotReaderView(
-          database: widget.database,
-          bridgeLanguage: _nativeLanguage,
-        );
+        return const AdventureQuestsView(initialTab: 0);
       case 3:
-        return const AdventureQuestsView();
+        return ProfileScreen(
+          bridgeLanguage: _nativeLanguage,
+          dailyStreak: _dailyStreak,
+          totalXp: _totalXp,
+          onChangeBridgeLanguage: () => _openLanguagePicker(navContext),
+          onToggleDirection: _toggleDirection,
+        );
       case 4:
       default:
         return MoreSettingsView(
           bridgeLanguage: _nativeLanguage,
-          onChangeBridgeLanguage: () =>
-              setState(() => _onboardingCompleted = false),
+          onChangeBridgeLanguage: () => _openLanguagePicker(navContext),
           onToggleDirection: _toggleDirection,
         );
     }
@@ -163,18 +208,57 @@ class _TarseenAppState extends ConsumerState<TarseenApp> {
         );
       },
       home: _onboardingCompleted
-          ? AdaptiveAppShell(
-              selectedIndex: _selectedNavIndex,
-              onDestinationSelected: (idx) =>
-                  setState(() => _selectedNavIndex = idx),
-              bridgeLanguage: _nativeLanguage,
-              dailyStreak: _dailyStreak,
-              totalXp: _totalXp,
-              textDirection: activeDirection,
-              onToggleDirection: _toggleDirection,
-              onChangeLanguage: () =>
-                  setState(() => _onboardingCompleted = false),
-              child: _buildActiveTabContent(),
+          ? Builder(
+              builder: (navContext) => AdaptiveAppShell(
+                selectedIndex: _selectedNavIndex,
+                onDestinationSelected: (idx) {
+                  if (idx == 4) {
+                    showMorePopupDrawer(
+                      navContext,
+                      bridgeLanguage: _nativeLanguage,
+                      dailyStreak: _dailyStreak,
+                      totalXp: _totalXp,
+                      onChangeBridgeLanguage: () =>
+                          _openLanguagePicker(navContext),
+                      onToggleDirection: _toggleDirection,
+                    );
+                    return;
+                  }
+                  setState(() => _selectedNavIndex = idx);
+                },
+                bridgeLanguage: _nativeLanguage,
+                dailyStreak: _dailyStreak,
+                totalXp: _totalXp,
+                textDirection: activeDirection,
+                onToggleDirection: _toggleDirection,
+                onChangeLanguage: () => _openLanguagePicker(navContext),
+                onOpenLearningJourney: () {
+                  Navigator.of(navContext).push(
+                    MaterialPageRoute(
+                      builder: (_) => LearningJourneyScreen(
+                        bridgeLanguage: _nativeLanguage,
+                        dailyStreak: _dailyStreak,
+                        totalXp: _totalXp,
+                      ),
+                    ),
+                  );
+                },
+                onOpenSettings: () {
+                  Navigator.of(navContext).push(
+                    MaterialPageRoute(
+                      builder: (_) => StitchSettingsScreen(
+                        bridgeLanguage: _nativeLanguage,
+                        dailyStreak: _dailyStreak,
+                        totalXp: _totalXp,
+                        onChangeBridgeLanguage: () =>
+                            _openLanguagePicker(navContext),
+                        onToggleDirection: _toggleDirection,
+                      ),
+                    ),
+                  );
+                },
+                child: _buildActiveTabContent(navContext),
+              ),
             )
           : OnboardingDiagnosticScreen(
               initialLanguage: _nativeLanguage,

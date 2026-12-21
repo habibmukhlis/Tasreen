@@ -1,9 +1,8 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../features/learning_path/presentation/learning_map_view.dart';
 import '../../models/arabic_models.dart';
 import '../localization/bidi_helper.dart';
-import '../providers/inspector_provider.dart';
 import '../providers/tarseen_providers.dart';
 import '../theme/tarseen_theme.dart';
 
@@ -16,6 +15,8 @@ class AdaptiveAppShell extends StatefulWidget {
   final int totalXp;
   final VoidCallback onToggleDirection;
   final VoidCallback onChangeLanguage;
+  final VoidCallback? onOpenLearningJourney;
+  final VoidCallback? onOpenSettings;
   final TextDirection? textDirection;
 
   const AdaptiveAppShell({
@@ -28,6 +29,8 @@ class AdaptiveAppShell extends StatefulWidget {
     required this.totalXp,
     required this.onToggleDirection,
     required this.onChangeLanguage,
+    this.onOpenLearningJourney,
+    this.onOpenSettings,
     this.textDirection,
   });
 
@@ -38,9 +41,9 @@ class AdaptiveAppShell extends StatefulWidget {
 class _AdaptiveAppShellState extends State<AdaptiveAppShell> {
   static const _destinations = [
     ('Path', Icons.route_outlined, Icons.route_rounded),
-    ('Root Lab', Icons.hub_outlined, Icons.hub_rounded),
-    ('Stories', Icons.menu_book_outlined, Icons.menu_book_rounded),
+    ('Practice', Icons.fitness_center_outlined, Icons.fitness_center_rounded),
     ('Adventures', Icons.explore_outlined, Icons.explore_rounded),
+    ('Profile', Icons.person_outline_rounded, Icons.person_rounded),
     ('More', Icons.more_horiz_rounded, Icons.more_horiz_rounded),
   ];
 
@@ -116,30 +119,7 @@ class _AdaptiveAppShellState extends State<AdaptiveAppShell> {
           _buildStreakBadge(),
           const SizedBox(width: 4),
           _buildXpBadge(),
-          IconButton(
-            tooltip: 'Toggle RTL / LTR',
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
-            visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.swap_horiz_rounded, color: TarseenColors.ink2),
-            onPressed: widget.onToggleDirection,
-          ),
-          TextButton(
-            style: TextButton.styleFrom(
-              minimumSize: const Size(36, 34),
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            onPressed: widget.onChangeLanguage,
-            child: Text(
-              widget.bridgeLanguage.code.toUpperCase(),
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                color: TarseenColors.primary,
-              ),
-            ),
-          ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 8),
         ],
       ),
       body: widget.child,
@@ -184,21 +164,7 @@ class _AdaptiveAppShellState extends State<AdaptiveAppShell> {
                 const SizedBox(height: 8),
                 _buildXpBadge(),
                 const SizedBox(height: 8),
-                IconButton(
-                  tooltip: 'Toggle RTL / LTR',
-                  icon: const Icon(Icons.swap_horiz_rounded, color: TarseenColors.ink2),
-                  onPressed: widget.onToggleDirection,
-                ),
-                const SizedBox(height: 8),
               ],
-            ),
-            trailing: Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: IconButton(
-                tooltip: 'Change Language (${widget.bridgeLanguage.code.toUpperCase()})',
-                icon: const Icon(Icons.language_rounded, color: TarseenColors.primary),
-                onPressed: widget.onChangeLanguage,
-              ),
             ),
             destinations: [
               for (final (label, icon, activeIcon) in _destinations)
@@ -229,11 +195,7 @@ class _AdaptiveAppShellState extends State<AdaptiveAppShell> {
           ),
           const VerticalDivider(thickness: 1, width: 1, color: TarseenColors.line),
           Expanded(child: widget.child),
-          const VerticalDivider(thickness: 1, width: 1, color: TarseenColors.line),
-          SizedBox(
-            width: 340,
-            child: _buildRootInspectorPane(context),
-          ),
+
         ],
       ),
     );
@@ -264,10 +226,17 @@ class _AdaptiveAppShellState extends State<AdaptiveAppShell> {
       builder: (context, ref, _) {
         final store = ref.watch(backendStoreProvider);
         final session = ref.watch(tarseenSessionStateProvider);
-        final activeCourse = store.getCourse(session.activeCourseId);
-        final targetLabel = activeCourse != null
-            ? activeCourse.targetRegisterId.toUpperCase()
-            : 'MULTILINGUAL';
+        final courses = store.getCourses();
+        final activeCourse =
+            store.getCourse(session.activeCourseId) ??
+            (courses.isNotEmpty ? courses.first : null);
+        final units = activeCourse != null
+            ? store.getUnitsForCourse(activeCourse.id)
+            : const [];
+        final currentUnit = units.isNotEmpty ? units.first : null;
+        final unitLabel = currentUnit != null
+            ? 'Unit ${currentUnit.orderIndex + 1} · ${currentUnit.cefrTag}'
+            : 'Units';
 
         return Material(
           color: TarseenColors.surface,
@@ -315,35 +284,12 @@ class _AdaptiveAppShellState extends State<AdaptiveAppShell> {
                   ],
                 ),
                 const SizedBox(height: 14),
-                InkWell(
-                  onTap: widget.onChangeLanguage,
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                    decoration: BoxDecoration(
-                      color: TarseenColors.surface2,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: TarseenColors.line),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.translate_rounded,
-                            size: 18, color: TarseenColors.primary),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            '${widget.bridgeLanguage.code.toUpperCase()} → $targetLabel',
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: TarseenColors.ink,
-                            ),
-                          ),
-                        ),
-                        const Icon(Icons.arrow_drop_down, color: TarseenColors.ink2),
-                      ],
-                    ),
+                _buildSidebarSelectorTile(
+                  icon: Icons.layers_rounded,
+                  label: unitLabel,
+                  onTap: () => showUnitPickerSheet(
+                    context,
+                    units: units.cast(),
                   ),
                 ),
                 const SizedBox(height: 22),
@@ -357,38 +303,105 @@ class _AdaptiveAppShellState extends State<AdaptiveAppShell> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                for (var i = 0; i < _destinations.length; i++)
+                // Expanded desktop sidebar shows the 4 primary tabs directly (no "More" popup needed).
+                for (var i = 0; i < 4; i++)
                   _buildNavItem(
                     i,
                     _destinations[i].$1,
                     _safeIndex == i ? _destinations[i].$3 : _destinations[i].$2,
                   ),
                 const SizedBox(height: 16),
-                Material(
-                  color: Colors.transparent,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                  child: ListTile(
-                    dense: true,
-                    leading: const Icon(Icons.swap_horiz_rounded,
-                        color: TarseenColors.ink2),
-                    title: const Text(
-                      'Toggle Mirroring',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: TarseenColors.ink2,
-                      ),
-                    ),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                    onTap: widget.onToggleDirection,
+                const Divider(height: 1, color: TarseenColors.line),
+                const SizedBox(height: 14),
+                const Text(
+                  'ACCOUNT',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: TarseenColors.ink2,
+                    letterSpacing: 1.1,
                   ),
                 ),
+                const SizedBox(height: 8),
+                if (widget.onOpenLearningJourney != null)
+                  _buildUtilityNavItem(
+                    'Learning Journey',
+                    Icons.insights_rounded,
+                    widget.onOpenLearningJourney!,
+                  ),
+                if (widget.onOpenSettings != null)
+                  _buildUtilityNavItem(
+                    'Settings',
+                    Icons.settings_rounded,
+                    widget.onOpenSettings!,
+                  ),
               ],
             ),
           ),
         );
       },
+    );
+  }
+
+  Widget _buildSidebarSelectorTile({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: TarseenColors.surface2,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: TarseenColors.line),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 17, color: TarseenColors.primary),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: TarseenColors.ink,
+                ),
+              ),
+            ),
+            const Icon(Icons.keyboard_arrow_down_rounded,
+                size: 18, color: TarseenColors.ink2),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildUtilityNavItem(String title, IconData icon, VoidCallback onTap) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Material(
+        color: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        child: ListTile(
+          dense: true,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          leading: Icon(icon, color: TarseenColors.ink2),
+          title: Text(
+            title,
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              color: TarseenColors.ink2,
+            ),
+          ),
+          onTap: onTap,
+        ),
+      ),
     );
   }
 
@@ -417,367 +430,6 @@ class _AdaptiveAppShellState extends State<AdaptiveAppShell> {
           ),
           onTap: () => widget.onDestinationSelected(index),
         ),
-      ),
-    );
-  }
-
-  Widget _buildRootInspectorPane(BuildContext context) {
-    return Consumer(
-      builder: (context, ref, _) {
-        final state = ref.watch(inspectorSelectionProvider);
-        return _buildRootInspectorContent(context, state);
-      },
-    );
-  }
-
-  Widget _buildRootInspectorContent(
-      BuildContext context, InspectorSelectionState state) {
-    final bridge = widget.bridgeLanguage;
-    final langCode = bridge.code;
-
-    final rootLetters = state.root?.rootLetters ?? 'ك-ت-ب';
-    final formattedRoot = rootLetters.split('-').join(' · ');
-    String coreMeaning = 'Writing, Inscribing, Binding Books';
-    if (state.root != null) {
-      try {
-        final meanings =
-            jsonDecode(state.root!.coreMeaningJson) as Map<String, dynamic>;
-        coreMeaning =
-            meanings[langCode] as String? ?? meanings['en'] as String? ?? coreMeaning;
-      } catch (_) {}
-    }
-
-    final patternArabic = state.pattern?.patternNameArabic ?? 'مَفْعَل';
-    final patternTranslit = state.pattern?.transliteration ?? 'Mafʿal';
-    final slotTemplate = state.pattern?.slotTemplate ?? 'مَـ[R1]ْـ[R2]َـ[R3]';
-    String semanticFunction = 'Noun of Place or Time';
-    if (state.pattern != null) {
-      try {
-        final funcs =
-            jsonDecode(state.pattern!.semanticFunctionJson) as Map<String, dynamic>;
-        semanticFunction =
-            funcs[langCode] as String? ?? funcs['en'] as String? ?? semanticFunction;
-      } catch (_) {}
-    }
-
-    bool isCognate = false;
-    String cognateWord = '';
-    String cognateNote = '';
-    bool isWarning = false;
-    if (state.vocabularyItem != null) {
-      try {
-        final cognates = jsonDecode(state.vocabularyItem!.cognateFlagsJson)
-            as Map<String, dynamic>;
-        final langCognate = cognates[langCode] as Map<String, dynamic>?;
-        if (langCognate != null) {
-          isCognate = langCognate['is_cognate'] as bool? ?? false;
-          cognateWord = langCognate['word'] as String? ?? '';
-          cognateNote = langCognate['note'] as String? ?? '';
-          final noteLower = cognateNote.toLowerCase();
-          isWarning = !isCognate ||
-              noteLower.contains('false') ||
-              noteLower.contains('warning') ||
-              noteLower.contains('shift');
-        }
-      } catch (_) {}
-    }
-    if (cognateWord.isEmpty) {
-      final fallback = _getCognateForBridge(bridge);
-      cognateWord = fallback.word;
-      cognateNote = fallback.note;
-      isCognate = true;
-    }
-
-    final derivatives = state.rootDerivatives;
-
-    return Container(
-      color: TarseenColors.background,
-      padding: const EdgeInsets.all(20),
-      child: ListView(
-        children: [
-          const Row(
-            children: [
-              Icon(Icons.insights_rounded, size: 20, color: TarseenColors.primary),
-              SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Live Root & Wazn Inspector',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
-                    color: TarseenColors.ink,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  const Text(
-                    'Active Root Core',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: TarseenColors.ink2,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: TarseenColors.inverse,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Directionality(
-                      textDirection: TextDirection.rtl,
-                      child: Text(
-                        formattedRoot,
-                        style: const TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          letterSpacing: 4,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'Core Meaning: $coreMeaning',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: TarseenColors.ink,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Card(
-            color: TarseenColors.surface2,
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: const BorderSide(color: TarseenColors.line),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Row(
-                    children: [
-                      Icon(Icons.architecture_rounded,
-                          size: 16, color: TarseenColors.primary),
-                      SizedBox(width: 6),
-                      Text(
-                        'Active Wazn Pattern',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
-                          color: TarseenColors.primary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Directionality(
-                        textDirection: TextDirection.rtl,
-                        child: Text(
-                          patternArabic,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: TarseenColors.ink,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        padding:
-                            const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: TarseenColors.surface,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: TarseenColors.line),
-                        ),
-                        child: Text(
-                          patternTranslit,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: TarseenColors.ink2,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Mold: $slotTemplate · $semanticFunction',
-                    style: const TextStyle(fontSize: 11, color: TarseenColors.ink2),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Morphological Orbit (Awzan)',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: TarseenColors.ink2,
-            ),
-          ),
-          const SizedBox(height: 8),
-          if (derivatives.isNotEmpty)
-            ...derivatives.map((d) {
-              String meaning = '';
-              try {
-                final transMap =
-                    jsonDecode(d.translationsJson) as Map<String, dynamic>;
-                meaning =
-                    transMap[langCode] as String? ?? transMap['en'] as String? ?? '';
-              } catch (_) {}
-              final waznLabel = d.patternId ?? '';
-              return _buildDerivativeRow(
-                  d.arabicVocalized, d.transliteration, waznLabel, meaning);
-            })
-          else ...[
-            _buildDerivativeRow(
-                'مَكْتَب', 'Maktab', 'Mafʿal (Noun of Place)', 'Office / Desk'),
-            _buildDerivativeRow('كِتَاب', 'Kitāb', 'Fiʿāl (Concrete Noun)', 'Book'),
-            _buildDerivativeRow(
-                'كَاتِب', 'Kātib', 'Fāʿil (Active Participle)', 'Writer / Author'),
-          ],
-          const SizedBox(height: 16),
-          Card(
-            color: isWarning
-                ? const Color(0xFFFFFBEB)
-                : TarseenColors.primarySoft.withValues(alpha: 0.65),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(
-                color: isWarning ? const Color(0xFFFDE68A) : TarseenColors.line,
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        isWarning
-                            ? Icons.warning_amber_rounded
-                            : Icons.share_location_rounded,
-                        size: 18,
-                        color: isWarning
-                            ? TarseenColors.warning
-                            : TarseenColors.primary,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Cognate Bridge (${bridge.code.toUpperCase()})',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
-                            color: isWarning
-                                ? TarseenColors.warning
-                                : TarseenColors.ink,
-                          ),
-                        ),
-                      ),
-                      TarseenBadge(
-                        label: isWarning ? 'Nuance Note' : 'Exact Cognate',
-                        background: isWarning
-                            ? const Color(0xFFFEF3C7)
-                            : TarseenColors.surface,
-                        foreground: TarseenColors.ink,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    cognateWord,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: TarseenColors.ink,
-                    ),
-                  ),
-                  if (cognateNote.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      cognateNote,
-                      style: const TextStyle(fontSize: 12, color: TarseenColors.ink2),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDerivativeRow(
-      String arabic, String translit, String wazn, String meaning) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: TarseenColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: TarseenColors.line),
-      ),
-      child: Row(
-        children: [
-          Directionality(
-            textDirection: TextDirection.rtl,
-            child: Text(
-              arabic,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: TarseenColors.primary,
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '$translit · $meaning',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: TarseenColors.ink,
-                  ),
-                ),
-                Text(
-                  wazn,
-                  style: const TextStyle(fontSize: 11, color: TarseenColors.ink2),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -842,49 +494,4 @@ class _AdaptiveAppShellState extends State<AdaptiveAppShell> {
     );
   }
 
-  _CognateInfo _getCognateForBridge(NativeLanguage lang) {
-    switch (lang) {
-      case NativeLanguage.arabic:
-        return const _CognateInfo(
-          'سَلَام / كِتَاب / مَكْتَب',
-          'Shared Arabic-origin lexicon unlocks rapid comprehension across Persian, Dari, Pashto, Urdu, and Turkish.',
-        );
-      case NativeLanguage.urdu:
-        return const _CognateInfo(
-          'کتاب / مکتب',
-          'Direct 100% cognate. In Urdu, کتاب is feminine, while in Arabic كِتَاب is masculine.',
-        );
-      case NativeLanguage.persian:
-        return const _CognateInfo(
-          'کتاب / مکتوب',
-          'Shared Arabic loanword. Persian has no grammatical gender; Arabic enforces binary gender.',
-        );
-      case NativeLanguage.dari:
-        return const _CognateInfo(
-          'کتاب / مکتب',
-          'Everyday Kabuli Dari shares deep root overlap with Arabic while preserving classical majhūl vowels.',
-        );
-      case NativeLanguage.pashto:
-        return const _CognateInfo(
-          'کتاب / مکتب',
-          'Standard Pashto term for school and book. Pharyngeal consonants retain pure Arabic vocalization.',
-        );
-      case NativeLanguage.turkish:
-        return const _CognateInfo(
-          'Kitap / Mektep',
-          'Vowel harmony (a->e) and final devoicing (b->p). Derived from Arabic root K-T-B.',
-        );
-      case NativeLanguage.english:
-        return const _CognateInfo(
-          'Algebra / Maktub',
-          'Algebra originates from Al-Jabr; Maktub signifies fate/destiny in world literature.',
-        );
-    }
-  }
-}
-
-class _CognateInfo {
-  final String word;
-  final String note;
-  const _CognateInfo(this.word, this.note);
 }

@@ -1,28 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/providers/league_provider.dart';
 import '../../../core/providers/tarseen_providers.dart';
 import '../../../core/theme/tarseen_theme.dart';
 
-/// Tarseen Adventure Quests & Weekly Leagues screen matching the Review UI spec.
+/// Tarseen Adventure Quests & Weekly Leagues screen matching the Stitch UI spec.
 class AdventureQuestsView extends ConsumerStatefulWidget {
-  const AdventureQuestsView({super.key});
+  final int initialTab;
+
+  const AdventureQuestsView({super.key, this.initialTab = 0});
 
   @override
   ConsumerState<AdventureQuestsView> createState() => _AdventureQuestsViewState();
 }
 
 class _AdventureQuestsViewState extends ConsumerState<AdventureQuestsView> {
-  int _selectedTab = 0;
+  late int _selectedTab;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedTab = widget.initialTab;
+  }
+
+  @override
+  void didUpdateWidget(covariant AdventureQuestsView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialTab != widget.initialTab) {
+      _selectedTab = widget.initialTab;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final store = ref.watch(backendStoreProvider);
-    final sessionState = ref.watch(tarseenSessionStateProvider);
+    final league = ref.watch(leagueStandingsProvider);
     final liveQuests = store.getQuestsForUser(kTarseenDefaultUserId);
-    final leagueXp = 1850 + sessionState.earnedSessionXp;
+    final me = league.currentUser;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1024),
@@ -30,7 +47,12 @@ class _AdventureQuestsViewState extends ConsumerState<AdventureQuestsView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _RubyLeagueCard(
-                leagueXp: leagueXp,
+                divisionName: league.divisionName,
+                promotionSubtitle: league.promotionSubtitle,
+                timeRemaining: league.timeRemaining,
+                leagueXp: me.weeklyXp,
+                rankLabel: me.ordinalRank,
+                inPromotionZone: league.isInPromotionZone,
                 onViewStandings: () => setState(() => _selectedTab = 1),
               ),
               const SizedBox(height: 16),
@@ -50,7 +72,7 @@ class _AdventureQuestsViewState extends ConsumerState<AdventureQuestsView> {
                       onTap: () => setState(() => _selectedTab = 0),
                     ),
                     _PillTab(
-                      label: 'Leagues 30',
+                      label: 'Leagues ${league.participants.length}',
                       selected: _selectedTab == 1,
                       onTap: () => setState(() => _selectedTab = 1),
                     ),
@@ -59,7 +81,9 @@ class _AdventureQuestsViewState extends ConsumerState<AdventureQuestsView> {
               ),
               const SizedBox(height: 16),
               Text(
-                _selectedTab == 0 ? 'Active Quests' : 'Ruby League Standings',
+                _selectedTab == 0
+                    ? 'Active Quests'
+                    : '${league.divisionName} Standings',
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: 12),
@@ -125,14 +149,108 @@ class _AdventureQuestsViewState extends ConsumerState<AdventureQuestsView> {
                   },
                 )
               else
-                _QuestCard(
-                  badge: 'Ruby',
-                  title: 'Weekly Promotion Standings',
-                  description:
-                      'You are currently #4 with $leagueXp XP. Top 10 advance to the Emerald League.',
-                  meta: '30 learners in your bracket · Privacy-safe hashed IDs',
-                  badgeBg: TarseenColors.primarySoft,
-                  badgeFg: TarseenColors.onPrimarySoft,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final member in league.participants)
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: member.isCurrentUser
+                              ? TarseenColors.primarySoft
+                              : TarseenColors.surface,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: member.isCurrentUser
+                                ? TarseenColors.primary
+                                : TarseenColors.line,
+                            width: member.isCurrentUser ? 2 : 1,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: 28,
+                              child: Text(
+                                '${member.rank}',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  color: member.rank <= league.promotionCutoff
+                                      ? TarseenColors.primary
+                                      : TarseenColors.ink,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            CircleAvatar(
+                              radius: 19,
+                              backgroundColor: member.isCurrentUser
+                                  ? TarseenColors.primary
+                                  : TarseenColors.surface2,
+                              child: Text(
+                                member.displayName.substring(0, 1),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  color: member.isCurrentUser
+                                      ? Colors.white
+                                      : TarseenColors.ink,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Wrap(
+                                    spacing: 6,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    children: [
+                                      Text(
+                                        member.isCurrentUser
+                                            ? '${member.displayName} (You)'
+                                            : member.displayName,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w800,
+                                          color: TarseenColors.ink,
+                                        ),
+                                      ),
+                                      if (member.rank <= league.promotionCutoff)
+                                        const TarseenBadge(
+                                          label: 'Promotion',
+                                          background: TarseenColors.surface,
+                                          foreground: TarseenColors.success,
+                                        ),
+                                    ],
+                                  ),
+                                  Text(
+                                    member.progressSubtitle,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: TarseenColors.ink2,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            TarseenBadge(
+                              label: '${member.weeklyXp} XP',
+                              background: TarseenColors.surface2,
+                              foreground: TarseenColors.ink,
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
                 ),
             ],
           ),
@@ -143,11 +261,21 @@ class _AdventureQuestsViewState extends ConsumerState<AdventureQuestsView> {
 }
 
 class _RubyLeagueCard extends StatelessWidget {
+  final String divisionName;
+  final String promotionSubtitle;
+  final String timeRemaining;
   final int leagueXp;
+  final String rankLabel;
+  final bool inPromotionZone;
   final VoidCallback onViewStandings;
 
   const _RubyLeagueCard({
+    required this.divisionName,
+    required this.promotionSubtitle,
+    required this.timeRemaining,
     required this.leagueXp,
+    required this.rankLabel,
+    required this.inPromotionZone,
     required this.onViewStandings,
   });
 
@@ -173,24 +301,29 @@ class _RubyLeagueCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    TarseenBadge(label: 'Weekly Promotion Zone'),
-                    SizedBox(height: 6),
+                    TarseenBadge(
+                      label: inPromotionZone ? 'Promotion Zone' : 'Safe Zone',
+                    ),
+                    const SizedBox(height: 6),
                     Text(
-                      'Ruby League',
-                      style: TextStyle(
+                      divisionName,
+                      style: const TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w700,
                         color: TarseenColors.ink,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
-                      'Top 10 learners advance to the Emerald League',
-                      style: TextStyle(fontSize: 14, color: TarseenColors.ink2),
+                      '$promotionSubtitle · Currently $rankLabel',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: TarseenColors.ink2,
+                      ),
                     ),
                   ],
                 ),
@@ -210,13 +343,13 @@ class _RubyLeagueCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          const Row(
+          Row(
             children: [
-              Icon(Icons.schedule, size: 16, color: TarseenColors.ink2),
-              SizedBox(width: 4),
+              const Icon(Icons.schedule, size: 16, color: TarseenColors.ink2),
+              const SizedBox(width: 4),
               Text(
-                '1 day 6 hours remaining',
-                style: TextStyle(
+                timeRemaining,
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: TarseenColors.ink2,
@@ -233,19 +366,19 @@ class _RubyLeagueCard extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '#4',
-                        style: TextStyle(
+                        rankLabel,
+                        style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
                           color: TarseenColors.ink,
                         ),
                       ),
-                      Text(
+                      const Text(
                         'Your Rank',
                         style: TextStyle(fontSize: 12, color: TarseenColors.ink2),
                       ),
