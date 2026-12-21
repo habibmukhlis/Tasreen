@@ -1,70 +1,41 @@
-# Backend v2 Integration Guide
+# Tarseen (`com.alhaq.tarseen`) — Backend v2 & Multilingual Blueprint Integration
 
-This branch (`feat/backend-architecture-v2`) builds the local-first, register-isolated backend architecture without breaking existing `app_database.g.dart` or UI screens.
+This branch (`feat/tarseen-v2`) unifies the Tarseen rebrand, the cleaned-up Backend v2 engine, and the multilingual Duolingo × Brilliant UI architecture.
 
 ## What Is Included
 
-1. **Drift Schema v2 Tables** (`lib/core/database/tables/backend_v2_tables.dart`)
-   - Content: `languages`, `registers`, `concepts`, `lexemes`, `grammar_explanations`, `courses`, `units`, `lessons`, `lesson_steps`, `voice_profiles`, `audio_assets`
-   - Downloads & Sync: `audio_download_queue`, `user_xp_ledger`, `user_quests`, `user_sync_state`
-2. **Pure-Dart Domain & Engine Layer** (`lib/core/domain/domain.dart`)
-   - `CurriculumRepository`, `AudioAssetRepository`, `UserStateRepository`, `SyncTransport`, `InMemoryBackendStore`
-   - `FsrsEngine` (power forgetting curve, `R(S, S) == 0.9`)
-   - `LessonAssembler` (register isolation guard, FSRS review injection, deterministic step grading, XP/quest progression)
-   - `AudioResolver` (3-tier offline resolver + retry handling)
-   - `SyncEngine` + `SupabaseSyncTransport` (LWW + append-only union sync)
-   - `sha256Hex` / `computeAudioTextHash` (cross-platform SHA-256 matching Python)
-3. **Sample Content Pack** (`content/packs/sample_ar_lev_from_fa_pack.json`)
-   - Demonstrates strict register separation (`ar-quranic` vs `ar-msa` vs `ar-levantine`) and native Persian-to-Arabic grammar guides.
-4. **Offline Audio Manifest & Batch TTS Driver** (`scripts/generate_audio_manifest.py`)
-   - Deduplicates vocalized lexemes across packs, checks Arabic tashkeel presence, computes canonical SHA-256 hashes, and optionally invokes a local TTS adapter + `ffmpeg` Opus encoding.
-5. **Supabase Postgres Migration + RLS** (`supabase/migrations/20261221000001_backend_v2_schema.sql`)
-   - Mirrors Drift v2 tables, enforces append-only immutability on `fsrs_review_logs` and `user_xp_ledger`, and includes a security-invoker `user_weekly_xp_summary` view.
-6. **Pure-Dart Unit Tests** (`test/backend_v2_domain_test.dart`)
+1. **Tarseen Rebrand (`com.alhaq.tarseen`)**
+   - Dart package renamed from `arabic` to `tarseen` across `pubspec.yaml` and all tests.
+   - All 6 platforms updated: Android (`com.alhaq.tarseen`), iOS, macOS, Linux, Windows, and Web (`#538900` / `#F2F9ED`).
+2. **Drift Schema v2 (`lib/core/database/app_database.dart` & `tables/backend_v2_tables.dart`)**
+   - `schemaVersion => 2` with `onUpgrade` migration for all 17 v2 tables (`Languages`, `Registers`, `Concepts`, `Lexemes`, `GrammarExplanations`, `Courses`, `Units`, `Lessons`, `LessonSteps`, `VoiceProfiles`, `AudioAssets`, `AudioDownloadQueue`, `UserLexemeCards` with `registerId`, `LexemeReviewLogs`, `UserXpLedger`, `UserQuests`, `UserSyncState`).
+   - Canonical multilingual seed data in `lib/core/database/seed/seed_v2_data.dart` covering 7 languages (`ar`, `fa`, `prs`, `ps`, `ur`, `tr`, `en`), 9 registers, and bidirectional Muslim-world courses (`fa -> ar-levantine`, `fa -> ar-quranic`, `ur -> ar-msa`, `en -> ar-quranic`, `ar -> prs-spoken`, `ar -> ps-spoken`).
+3. **Pure-Dart Domain & Engine Layer (`lib/core/domain/domain.dart`)**
+   - `FsrsEngine` (`R(S, S) == 0.9`), `LessonAssembler` (strict register isolation + FSRS due injection + 5 step graders + XP/quest progression), `AudioResolver` (3-tier offline resolver), `SyncEngine` (marks cards, logs, XP, and quests synced), and `SupabaseSyncTransport`.
+4. **Consolidated Supabase Migration (`supabase/migrations/20261221000001_tarseen_v2_schema.sql`)**
+   - Single canonical migration with RLS, `user_weekly_xp_summary` view, and privacy-safe `get_weekly_leaderboard` RPC.
+5. **Multilingual Duolingo × Brilliant UI**
+   - `TarseenTheme` (`#538900` primary, `#F2F9ED` background, `#FDFFFB` surfaces, `TactileButton`).
+   - `LearningMapView` (winding lesson map + Course/Register switcher separating Daily Spoken vs. Formal/Quranic).
+   - `LessonRunnerScreen` (wired to `LessonAssembler` with all 5 step types + wrong-answer retry queue).
+   - `AdventureQuestsView`, `MoreSettingsView`, and upgraded responsive `AdaptiveAppShell`.
 
-## Remaining Local Steps
+## Required Local Verification Steps
 
-### 1. Register Drift v2 Tables in `lib/core/database/app_database.dart`
-Because `app_database.g.dart` must be regenerated locally via `build_runner`, `app_database.dart` was intentionally left untouched on this branch.
-
-Add the barrel import and tables to `@DriftDatabase`:
-
-```dart
-import 'tables/backend_v2_tables.dart';
-
-@DriftDatabase(tables: [
-  // ...existing tables...
-  Languages,
-  Registers,
-  Concepts,
-  Lexemes,
-  GrammarExplanations,
-  Courses,
-  Units,
-  Lessons,
-  LessonSteps,
-  VoiceProfiles,
-  AudioAssets,
-  AudioDownloadQueue,
-  UserXpLedger,
-  UserQuests,
-  UserSyncState,
-])
-```
-
-Bump `schemaVersion` (e.g. `1 -> 2`) and add an `onUpgrade` migration calling `migrator.createTable(...)` for each new table, then run:
-
-```bash
-dart run build_runner build --delete-conflicting-outputs
-```
-
-### 2. Verify Locally
+Because `app_database.dart` bumped `schemaVersion` to `2` with the new Drift v2 tables, regenerate `app_database.g.dart` locally before running analysis and tests:
 
 ```bash
 git fetch origin
-git checkout feat/backend-architecture-v2
+git checkout feat/tarseen-v2
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
 flutter analyze
-flutter test test/backend_v2_domain_test.dart
+flutter test
+```
+
+### Generate Offline Audio Manifest (Python 3 stdlib)
+
+```bash
 python3 scripts/generate_audio_manifest.py \
   --packs content/packs/sample_ar_lev_from_fa_pack.json \
   --manifest-out build/audio_manifest.json \
@@ -72,8 +43,6 @@ python3 scripts/generate_audio_manifest.py \
   --verify-tashkeel
 ```
 
-### 3. Apply Supabase Migration
-Run `supabase/migrations/20261221000001_backend_v2_schema.sql` via `supabase db push` or the Supabase SQL Editor, then implement `SupabaseRestGateway` using `supabase_flutter` (or `http`) and pass it to `SupabaseSyncTransport`.
+### Apply Supabase Migration
 
-### 4. Note on Branch Reconciliation (`PR #1`)
-`feat/duolingo-brilliant-ui` contains earlier duplicate table scaffolds (`cc54ca8`, `290eebd`). When merging the UI branch with this backend branch, keep the single-table-per-file schema under `feat/backend-architecture-v2` and remove duplicate table files from the UI branch.
+Run `supabase/migrations/20261221000001_tarseen_v2_schema.sql` via `supabase db push` or the Supabase SQL Editor.

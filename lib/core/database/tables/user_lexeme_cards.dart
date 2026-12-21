@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'lexemes.dart';
+import 'registers.dart';
 
 /// Multi-user, register-scoped FSRS v5 scheduling state keyed by (userId, lexemeId).
 ///
@@ -15,6 +16,9 @@ class UserLexemeCards extends Table {
 
   /// Target register-scoped lexeme being scheduled.
   TextColumn get lexemeId => text().references(Lexemes, #id)();
+
+  /// Target register ID enforcing strict register isolation when querying due cards.
+  TextColumn get registerId => text().references(Registers, #id)();
 
   /// FSRS state: 0=New, 1=Learning, 2=Review, 3=Relearning.
   IntColumn get state => integer().withDefault(const Constant(0))();

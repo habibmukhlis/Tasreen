@@ -14,6 +14,14 @@ class LanguageSeed {
     this.script = 'Arab',
     this.isBridgeSupported = true,
   });
+
+  Map<String, dynamic> toJson() => {
+        'code': code,
+        'name_native': nameNative,
+        'direction': direction,
+        'script': script,
+        'is_bridge_supported': isBridgeSupported,
+      };
 }
 
 class RegisterSeed {
@@ -32,6 +40,15 @@ class RegisterSeed {
     required this.isDailySpoken,
     required this.sortOrder,
   });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'language_code': languageCode,
+        'slug': slug,
+        'label': label,
+        'is_daily_spoken': isDailySpoken,
+        'sort_order': sortOrder,
+      };
 }
 
 class ConceptSeed {
@@ -46,6 +63,13 @@ class ConceptSeed {
     required this.domain,
     this.cefrLevel = 'A1',
   });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'canonical_meaning': canonicalMeaning,
+        'domain': domain,
+        'cefr_level': cefrLevel,
+      };
 }
 
 class LexemeSeed {
@@ -74,6 +98,19 @@ class LexemeSeed {
   });
 
   String get bridgeGlossJson => jsonEncode(bridgeGloss);
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'concept_id': conceptId,
+        'register_id': registerId,
+        'written_form': writtenForm,
+        'vocalized_form': vocalizedForm,
+        'transliteration': transliteration,
+        'bridge_glosses': bridgeGloss,
+        'root_id': rootId,
+        'wazn_id': waznId,
+        'audio_asset_id': audioAssetId,
+      };
 }
 
 class GrammarExplanationSeed {
@@ -96,6 +133,16 @@ class GrammarExplanationSeed {
   });
 
   String get examplesJson => jsonEncode(examples);
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'target_register_id': targetRegisterId,
+        'bridge_language_code': bridgeLanguageCode,
+        'rule_key': ruleKey,
+        'title': title,
+        'body_markdown': bodyMarkdown,
+        'examples': examples,
+      };
 }
 
 class CourseSeed {
@@ -114,6 +161,15 @@ class CourseSeed {
     this.version = 1,
     this.isPublished = true,
   });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'target_register_id': targetRegisterId,
+        'bridge_language_code': bridgeLanguageCode,
+        'title': title,
+        'version': version,
+        'is_published': isPublished,
+      };
 }
 
 class UnitSeed {
@@ -130,6 +186,14 @@ class UnitSeed {
     required this.title,
     this.cefrTag = 'A1',
   });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'course_id': courseId,
+        'order_index': orderIndex,
+        'title': title,
+        'cefr_tag': cefrTag,
+      };
 }
 
 class LessonSeed {
@@ -148,6 +212,15 @@ class LessonSeed {
     required this.lessonType,
     this.xpReward = 20,
   });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'unit_id': unitId,
+        'order_index': orderIndex,
+        'title': title,
+        'lesson_type': lessonType,
+        'xp_reward': xpReward,
+      };
 }
 
 class LessonStepSeed {
@@ -166,6 +239,14 @@ class LessonStepSeed {
   });
 
   String get payloadJson => jsonEncode(payload);
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'lesson_id': lessonId,
+        'order_index': orderIndex,
+        'step_type': stepType,
+        'payload': payload,
+      };
 }
 
 class VoiceProfileSeed {
@@ -184,6 +265,15 @@ class VoiceProfileSeed {
     required this.modelVersion,
     this.isLocalAdapter = true,
   });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'speaker_name': speakerName,
+        'language_code': languageCode,
+        'register_id': registerId,
+        'model_version': modelVersion,
+        'is_local_adapter': isLocalAdapter,
+      };
 }
 
 class QuestSeed {
@@ -202,14 +292,28 @@ class QuestSeed {
   });
 }
 
-/// Seed data for the backend v2 schema:
+/// Canonical Tarseen v2 seed dataset:
 /// - 7 target/bridge languages (Arabic, Persian, Dari, Pashto, Urdu, Turkish, English)
-/// - 9 registers cleanly separating Quranic/MSA from daily spoken varieties
-/// - Parallel concept-linked lexemes across registers
-/// - Native-to-native grammar explanations (never routed through English)
-/// - Starter courses (fa -> ar-levantine, ur -> ar-msa, en -> ar-quranic, ar -> prs-spoken)
-/// - Local Hafiz voice adapter profile stubs
+/// - 9 registers strictly separating Quranic/MSA/formal from daily spoken varieties
+/// - Bidirectional Muslim-world starter courses (no English intermediation required)
+/// - All step payloads strictly validated against [LessonAssembler] grading keys
 class SeedV2Data {
+  static Map<String, dynamic> toJsonPack() => {
+        'pack_version': 2,
+        'languages': languages.map((e) => e.toJson()).toList(),
+        'registers': registers.map((e) => e.toJson()).toList(),
+        'concepts': concepts.map((e) => e.toJson()).toList(),
+        'lexemes': lexemes.map((e) => e.toJson()).toList(),
+        'grammar_explanations':
+            grammarExplanations.map((e) => e.toJson()).toList(),
+        'voice_profiles': voiceProfiles.map((e) => e.toJson()).toList(),
+        'courses': courses.map((e) => e.toJson()).toList(),
+        'units': units.map((e) => e.toJson()).toList(),
+        'lessons': lessons.map((e) => e.toJson()).toList(),
+        'lesson_steps': lessonSteps.map((e) => e.toJson()).toList(),
+        'audio_assets': const <Map<String, dynamic>>[],
+      };
+
   static const List<LanguageSeed> languages = [
     LanguageSeed(code: 'ar', nameNative: 'العربية', direction: 'rtl', script: 'Arab'),
     LanguageSeed(code: 'fa', nameNative: 'فارسی', direction: 'rtl', script: 'Arab'),
@@ -306,10 +410,11 @@ class SeedV2Data {
     ConceptSeed(id: 'concept_peace', canonicalMeaning: 'peace / greeting', domain: 'greeting'),
     ConceptSeed(id: 'concept_now', canonicalMeaning: 'now', domain: 'daily_core'),
     ConceptSeed(id: 'concept_coffee', canonicalMeaning: 'coffee', domain: 'cafe'),
+    ConceptSeed(id: 'concept_tea', canonicalMeaning: 'tea', domain: 'cafe'),
   ];
 
   static const List<LexemeSeed> lexemes = [
-    // "to want" — clearly illustrates MSA vs Levantine vs Egyptian vs Dari vs Persian
+    // "to want" across MSA, Levantine, Egyptian, Dari, Pashto
     LexemeSeed(
       id: 'lex_ar_msa_want',
       conceptId: 'concept_want',
@@ -465,7 +570,25 @@ class SeedV2Data {
       rootId: 'root_ktb',
       waznId: 'wazn_fial',
     ),
-    // "to write" (root_ktb, wazn_faala)
+    LexemeSeed(
+      id: 'lex_ar_quranic_office',
+      conceptId: 'concept_office',
+      registerId: 'ar-quranic',
+      writtenForm: 'مكتب',
+      vocalizedForm: 'مَكْتَبٌ',
+      transliteration: 'maktabun',
+      bridgeGloss: {
+        'en': 'place of writing',
+        'fa': 'جای نوشتن / مکتب',
+        'prs': 'مکتب',
+        'ps': 'مکتب',
+        'ur': 'مکتب',
+        'tr': 'mektep',
+      },
+      rootId: 'root_ktb',
+      waznId: 'wazn_mafal',
+    ),
+    // "to write"
     LexemeSeed(
       id: 'lex_ar_msa_write',
       conceptId: 'concept_write',
@@ -484,7 +607,7 @@ class SeedV2Data {
       rootId: 'root_ktb',
       waznId: 'wazn_faala',
     ),
-    // "scholar" (root_elm, wazn_fail)
+    // "scholar"
     LexemeSeed(
       id: 'lex_ar_quranic_scholar',
       conceptId: 'concept_scholar',
@@ -503,7 +626,7 @@ class SeedV2Data {
       rootId: 'root_elm',
       waznId: 'wazn_fail',
     ),
-    // "to read / recite" (root_qra, wazn_faala)
+    // "to read / recite"
     LexemeSeed(
       id: 'lex_ar_quranic_read',
       conceptId: 'concept_read',
@@ -556,7 +679,7 @@ class SeedV2Data {
         'tr': 'kahve',
       },
     ),
-    // "peace"
+    // Kabuli Dari daily spoken
     LexemeSeed(
       id: 'lex_prs_spoken_peace',
       conceptId: 'concept_peace',
@@ -581,12 +704,77 @@ class SeedV2Data {
       vocalizedForm: 'مِی‌خَایُم',
       transliteration: 'mē-khāyum',
       bridgeGloss: {
-        'ar': 'أُرِيدُ / بَدِّي (كابلي يومي)',
+        'ar': 'أُرِيدُ (كابلي يومي)',
         'en': 'I want (Kabuli Dari)',
         'fa': 'می‌خوام',
         'ps': 'زه غواړم',
         'ur': 'میں چاہتا ہوں',
         'tr': 'istiyorum',
+      },
+    ),
+    LexemeSeed(
+      id: 'lex_prs_spoken_tea',
+      conceptId: 'concept_tea',
+      registerId: 'prs-spoken',
+      writtenForm: 'چای',
+      vocalizedForm: 'چَای',
+      transliteration: 'chāy',
+      bridgeGloss: {
+        'ar': 'شاي',
+        'en': 'tea',
+        'fa': 'چای',
+        'ps': 'چای',
+        'ur': 'چائے',
+        'tr': 'çay',
+      },
+    ),
+    // Everyday Pashto
+    LexemeSeed(
+      id: 'lex_ps_spoken_peace',
+      conceptId: 'concept_peace',
+      registerId: 'ps-spoken',
+      writtenForm: 'سلام',
+      vocalizedForm: 'سَلَام',
+      transliteration: 'salām',
+      bridgeGloss: {
+        'ar': 'سلام / تحية',
+        'en': 'hello / peace',
+        'fa': 'سلام',
+        'prs': 'سلام',
+        'ur': 'سلام',
+        'tr': 'selam',
+      },
+    ),
+    LexemeSeed(
+      id: 'lex_ps_spoken_want',
+      conceptId: 'concept_want',
+      registerId: 'ps-spoken',
+      writtenForm: 'غواړم',
+      vocalizedForm: 'غْوَاړَم',
+      transliteration: 'ghwāṛam',
+      bridgeGloss: {
+        'ar': 'أُرِيدُ',
+        'en': 'I want',
+        'fa': 'می‌خواهم',
+        'prs': 'می‌خایم',
+        'ur': 'میں چاہتا ہوں',
+        'tr': 'istiyorum',
+      },
+    ),
+    LexemeSeed(
+      id: 'lex_ps_spoken_book',
+      conceptId: 'concept_book',
+      registerId: 'ps-spoken',
+      writtenForm: 'کتاب',
+      vocalizedForm: 'کِتَاب',
+      transliteration: 'kitāb',
+      bridgeGloss: {
+        'ar': 'كِتَاب',
+        'en': 'book',
+        'fa': 'کتاب',
+        'prs': 'کتاب',
+        'ur': 'کتاب',
+        'tr': 'kitap',
       },
     ),
   ];
@@ -622,6 +810,20 @@ class SeedV2Data {
       ],
     ),
     GrammarExplanationSeed(
+      id: 'gram_ar_qur_fa_tanwin',
+      targetRegisterId: 'ar-quranic',
+      bridgeLanguageCode: 'fa',
+      ruleKey: 'quranic_tanwin_raf',
+      title: 'تنوین و ریشه‌شناسی در عربی قرآنی',
+      bodyMarkdown:
+          'در عربی قرآنی حرکات پایانی (اعراب) نقش واژه را در جمله مشخص می‌کنند. '
+          'واژهٔ «الْكِتَابُ» با «الـ» تعریف همراه است و «عَالِمٌ» با تنوین رفع، اسم فاعل از ریشهٔ ع-ل-م است.',
+      examples: [
+        {'target': 'قَرَأَ الْكِتَابَ', 'bridge': 'کتاب را خواند / تلاوت کرد'},
+        {'target': 'عَالِمٌ', 'bridge': 'دانشمند / دانا'},
+      ],
+    ),
+    GrammarExplanationSeed(
       id: 'gram_ar_msa_ur_gender',
       targetRegisterId: 'ar-msa',
       bridgeLanguageCode: 'ur',
@@ -644,7 +846,7 @@ class SeedV2Data {
           'Most Arabic words grow from a three-consonant root. Slotting ك-ت-ب (writing) '
           'into the pattern مَفْعَل yields مَكْتَب (a place of writing: desk/office).',
       examples: [
-        {'target': 'ك-ت-ب + مَفْعَل = مَكْتَب', 'bridge': 'office / desk'},
+        {'target': 'ك-ت-ب + مَفْعَل = مَكْتَب', 'bridge': 'place of writing / office'},
       ],
     ),
     GrammarExplanationSeed(
@@ -654,10 +856,23 @@ class SeedV2Data {
       ruleKey: 'prs_mekhayum',
       title: 'التعبير عن الإرادة في الدرية الكابلية اليومية',
       bodyMarkdown:
-          'في الفارسية الدرية الفصحى يُقال «می‌خواهم»، أمّا في كلام كابل اليومي '
-          'فتُخفَّف إلى «می‌خایم» (مِی‌خَایُم)، وهي تعادل تماماً «بَدِّي» في الشامية أو «أُرِيدُ» في الفصحى.',
+          'في الدرية الفصحى يُقال «می‌خواهم»، أمّا في كلام كابل اليومي '
+          'فتُخفَّف إلى «مِی‌خَایُم»، ويُوضع الفعل عادةً في نهاية الجملة: چَای مِی‌خَایُم (أريد شاياً).',
       examples: [
-        {'target': 'سلام، می‌خایم', 'bridge': 'مرحباً، أريد'},
+        {'target': 'سَلَام، چَای مِی‌خَایُم', 'bridge': 'مرحباً، أريد شاياً'},
+      ],
+    ),
+    GrammarExplanationSeed(
+      id: 'gram_ps_ar_retroflex',
+      targetRegisterId: 'ps-spoken',
+      bridgeLanguageCode: 'ar',
+      ruleKey: 'ps_retroflex_ghwaram',
+      title: 'الأصوات الارتدادية في البشتو: حرف «ړ» في «غواړم»',
+      bodyMarkdown:
+          'تتشارك البشتو مع العربية آلاف الكلمات مثل «سَلَام» و«کِتَاب»، لكنها تضيف أصواتاً ارتدادية '
+          'مثل «ړ» (تُنطق برفع طرف اللسان قليلاً للخلف). الفعل يأتي في آخر الجملة: کِتَاب غْوَاړَم.',
+      examples: [
+        {'target': 'سَلَام، کِتَاب غْوَاړَم', 'bridge': 'مرحباً، أريد كتاباً'},
       ],
     ),
   ];
@@ -668,6 +883,12 @@ class SeedV2Data {
       targetRegisterId: 'ar-levantine',
       bridgeLanguageCode: 'fa',
       title: 'عربی شامی روزمره (از فارسی)',
+    ),
+    CourseSeed(
+      id: 'course_ar_qur_from_fa',
+      targetRegisterId: 'ar-quranic',
+      bridgeLanguageCode: 'fa',
+      title: 'عربی قرآنی پایه (از فارسی)',
     ),
     CourseSeed(
       id: 'course_ar_msa_from_ur',
@@ -687,6 +908,12 @@ class SeedV2Data {
       bridgeLanguageCode: 'ar',
       title: 'الدرية الكابلية اليومية (من العربية)',
     ),
+    CourseSeed(
+      id: 'course_ps_spoken_from_ar',
+      targetRegisterId: 'ps-spoken',
+      bridgeLanguageCode: 'ar',
+      title: 'البشتو اليومية (من العربية)',
+    ),
   ];
 
   static const List<UnitSeed> units = [
@@ -695,6 +922,12 @@ class SeedV2Data {
       courseId: 'course_ar_lev_from_fa',
       orderIndex: 0,
       title: 'درخواست‌های روزمره و کافه',
+    ),
+    UnitSeed(
+      id: 'unit_qur_fa_1',
+      courseId: 'course_ar_qur_from_fa',
+      orderIndex: 0,
+      title: 'ریشه‌های کلیدی قرآن (ك-ت-ب و ع-ل-م)',
     ),
     UnitSeed(
       id: 'unit_msa_ur_1',
@@ -714,6 +947,12 @@ class SeedV2Data {
       orderIndex: 0,
       title: 'التحيات والتعبير اليومي في كابل',
     ),
+    UnitSeed(
+      id: 'unit_ps_ar_1',
+      courseId: 'course_ps_spoken_from_ar',
+      orderIndex: 0,
+      title: 'الكلمات المشتركة وبناء الجملة في البشتو',
+    ),
   ];
 
   static const List<LessonSeed> lessons = [
@@ -722,6 +961,22 @@ class SeedV2Data {
       unitId: 'unit_lev_fa_1',
       orderIndex: 0,
       title: 'گفتن «می‌خوام» با بَدِّی',
+      lessonType: 'concept',
+      xpReward: 25,
+    ),
+    LessonSeed(
+      id: 'lesson_lev_fa_2',
+      unitId: 'unit_lev_fa_1',
+      orderIndex: 1,
+      title: 'سفارش قهوه و رفتن به دفتر',
+      lessonType: 'drill',
+      xpReward: 25,
+    ),
+    LessonSeed(
+      id: 'lesson_qur_fa_1',
+      unitId: 'unit_qur_fa_1',
+      orderIndex: 0,
+      title: 'کتاب، عالم و تلاوت',
       lessonType: 'concept',
       xpReward: 25,
     ),
@@ -745,13 +1000,22 @@ class SeedV2Data {
       id: 'lesson_prs_ar_1',
       unitId: 'unit_prs_ar_1',
       orderIndex: 0,
-      title: 'قول «أريد» بالدرية الكابلية',
+      title: 'قول «أريد شاياً» بالدرية الكابلية',
       lessonType: 'concept',
-      xpReward: 20,
+      xpReward: 25,
+    ),
+    LessonSeed(
+      id: 'lesson_ps_ar_1',
+      unitId: 'unit_ps_ar_1',
+      orderIndex: 0,
+      title: 'التحية والطلب بالبشتو اليومية',
+      lessonType: 'concept',
+      xpReward: 25,
     ),
   ];
 
   static final List<LessonStepSeed> lessonSteps = [
+    // Course 1: Persian -> Levantine Arabic (Lesson 1)
     const LessonStepSeed(
       id: 'step_lev_fa_1_1',
       lessonId: 'lesson_lev_fa_1',
@@ -760,7 +1024,8 @@ class SeedV2Data {
       payload: {
         'prompt': 'چطور در عربی شامی بگوییم «می‌خوام»؟',
         'rule_key': 'lev_baddi_want',
-        'lexeme_ids': ['lex_ar_lev_want', 'lex_ar_msa_want'],
+        'lexeme_ids': ['lex_ar_lev_want'],
+        'contrast_note': 'MSA formal equivalent: أُرِيدُ (urīdu)',
       },
     ),
     const LessonStepSeed(
@@ -771,9 +1036,10 @@ class SeedV2Data {
       payload: {
         'prompt': 'ریشه ك-ت-ب را در قالب مَفْعَل قرار دهید تا «دفتر» ساخته شود:',
         'rule_key': 'wazn_mafal_place',
-        'root_id': 'root_ktb',
-        'wazn_id': 'wazn_mafal',
-        'expected_radicals': ['ك', 'ت', 'ب'],
+        'root': 'ك-ت-ب',
+        'pattern': 'مَفْعَل',
+        'tiles': ['ب', 'ك', 'ت'],
+        'expected_slots': ['ك', 'ت', 'ب'],
         'lexeme_ids': ['lex_ar_lev_office'],
       },
     ),
@@ -784,8 +1050,8 @@ class SeedV2Data {
       stepType: 'word_bank',
       payload: {
         'prompt': 'جمله «الان یک قهوه می‌خوام» را بسازید:',
-        'bank_tokens': ['بَدِّي', 'قَهْوَة', 'هَلَّق', 'كِتَاب'],
-        'expected_tokens': ['بَدِّي', 'قَهْوَة', 'هَلَّق'],
+        'bank': ['بَدِّي', 'قَهْوَة', 'هَلَّق', 'المَكْتَب'],
+        'correct_order': ['بَدِّي', 'قَهْوَة', 'هَلَّق'],
         'lexeme_ids': ['lex_ar_lev_want', 'lex_ar_lev_coffee', 'lex_ar_lev_now'],
       },
     ),
@@ -797,8 +1063,9 @@ class SeedV2Data {
       payload: {
         'prompt': 'گوش کنید و معنای درست را انتخاب کنید:',
         'lexeme_ids': ['lex_ar_lev_coffee'],
-        'options': ['قهوه', 'کتاب', 'دفتر', 'الان'],
-        'expected_answer': 'قهوه',
+        'options': ['قهوه', 'دفتر', 'الان', 'می‌خوام'],
+        'correct_lexeme_id': 'lex_ar_lev_coffee',
+        'correct_answer': 'قهوه',
       },
     ),
     const LessonStepSeed(
@@ -807,11 +1074,52 @@ class SeedV2Data {
       orderIndex: 4,
       stepType: 'kalaam_weave',
       payload: {
-        'prompt': 'جمله کوتاه زیر را بخوانید و روی واژه عربی بزنید:',
+        'prompt': 'جای خالی را با واژهٔ درست شامی پر کنید:',
         'lexeme_ids': ['lex_ar_lev_want', 'lex_ar_lev_office'],
-        'story_text': 'امروز صبح بَدِّي برم المَكْتَب تا کارم را تمام کنم.',
+        'snippet': 'امروز صبح ___ برم المَكْتَب تا کارم را تمام کنم.',
+        'options': ['بَدِّي', 'هَلَّق', 'قَهْوَة'],
+        'correct_option': 'بَدِّي',
       },
     ),
+    // Course 1: Lesson 2
+    const LessonStepSeed(
+      id: 'step_lev_fa_2_1',
+      lessonId: 'lesson_lev_fa_2',
+      orderIndex: 0,
+      stepType: 'word_bank',
+      payload: {
+        'prompt': 'عبارت «می‌خوام برم دفتر» را مرتب کنید:',
+        'bank': ['رُوح', 'المَكْتَب', 'بَدِّي', 'هَلَّق'],
+        'correct_order': ['بَدِّي', 'رُوح', 'المَكْتَب'],
+        'lexeme_ids': ['lex_ar_lev_want', 'lex_ar_lev_go', 'lex_ar_lev_office'],
+      },
+    ),
+    // Course 2: Persian -> Quranic Arabic
+    const LessonStepSeed(
+      id: 'step_qur_fa_1_1',
+      lessonId: 'lesson_qur_fa_1',
+      orderIndex: 0,
+      stepType: 'concept_card',
+      payload: {
+        'prompt': 'تنوین و اسم فاعل در عربی قرآنی',
+        'rule_key': 'quranic_tanwin_raf',
+        'lexeme_ids': ['lex_ar_quranic_book', 'lex_ar_quranic_scholar'],
+      },
+    ),
+    const LessonStepSeed(
+      id: 'step_qur_fa_1_2',
+      lessonId: 'lesson_qur_fa_1',
+      orderIndex: 1,
+      stepType: 'listening',
+      payload: {
+        'prompt': 'معنای واژهٔ قرآنی شنیده‌شده چیست؟',
+        'lexeme_ids': ['lex_ar_quranic_read'],
+        'options': ['تلاوت کرد / خواند', 'کتاب الهی', 'دانشمند / عالم'],
+        'correct_lexeme_id': 'lex_ar_quranic_read',
+        'correct_answer': 'تلاوت کرد / خواند',
+      },
+    ),
+    // Course 3: Urdu -> MSA
     const LessonStepSeed(
       id: 'step_msa_ur_1_1',
       lessonId: 'lesson_msa_ur_1',
@@ -824,6 +1132,19 @@ class SeedV2Data {
       },
     ),
     const LessonStepSeed(
+      id: 'step_msa_ur_1_2',
+      lessonId: 'lesson_msa_ur_1',
+      orderIndex: 1,
+      stepType: 'word_bank',
+      payload: {
+        'prompt': 'ترجمہ بنائیں: «میں لکھنا چاہتا ہوں / اس نے کتاب لکھی»',
+        'bank': ['كَتَبَ', 'كِتَابٌ', 'أَذْهَبُ'],
+        'correct_order': ['كَتَبَ', 'كِتَابٌ'],
+        'lexeme_ids': ['lex_ar_msa_write', 'lex_ar_msa_book'],
+      },
+    ),
+    // Course 4: English -> Quranic Arabic
+    const LessonStepSeed(
       id: 'step_qur_en_1_1',
       lessonId: 'lesson_qur_en_1',
       orderIndex: 0,
@@ -835,6 +1156,21 @@ class SeedV2Data {
       },
     ),
     const LessonStepSeed(
+      id: 'step_qur_en_1_2',
+      lessonId: 'lesson_qur_en_1',
+      orderIndex: 1,
+      stepType: 'root_builder',
+      payload: {
+        'prompt': 'Slot the K-T-B radicals into مَفْعَل (Place Noun):',
+        'root': 'ك-ت-ب',
+        'pattern': 'مَفْعَل',
+        'tiles': ['ت', 'ب', 'ك'],
+        'expected_slots': ['ك', 'ت', 'ب'],
+        'lexeme_ids': ['lex_ar_quranic_office'],
+      },
+    ),
+    // Course 5: Arabic -> Kabuli Dari (Spoken)
+    const LessonStepSeed(
       id: 'step_prs_ar_1_1',
       lessonId: 'lesson_prs_ar_1',
       orderIndex: 0,
@@ -843,6 +1179,55 @@ class SeedV2Data {
         'prompt': 'تعرّف على التعبير اليومي في درية كابل:',
         'rule_key': 'prs_mekhayum',
         'lexeme_ids': ['lex_prs_spoken_peace', 'lex_prs_spoken_want'],
+      },
+    ),
+    const LessonStepSeed(
+      id: 'step_prs_ar_1_2',
+      lessonId: 'lesson_prs_ar_1',
+      orderIndex: 1,
+      stepType: 'word_bank',
+      payload: {
+        'prompt': 'كوّن جملة «مرحباً، أريد شاياً» بالدرية الكابلية:',
+        'bank': ['چَای', 'سَلَام', 'مِی‌خَایُم'],
+        'correct_order': ['سَلَام', 'چَای', 'مِی‌خَایُم'],
+        'lexeme_ids': ['lex_prs_spoken_peace', 'lex_prs_spoken_tea', 'lex_prs_spoken_want'],
+      },
+    ),
+    const LessonStepSeed(
+      id: 'step_prs_ar_1_3',
+      lessonId: 'lesson_prs_ar_1',
+      orderIndex: 2,
+      stepType: 'listening',
+      payload: {
+        'prompt': 'استمع واختر المعنى الصحيح:',
+        'lexeme_ids': ['lex_prs_spoken_tea'],
+        'options': ['شاي', 'كتاب', 'أريد'],
+        'correct_lexeme_id': 'lex_prs_spoken_tea',
+        'correct_answer': 'شاي',
+      },
+    ),
+    // Course 6: Arabic -> Everyday Pashto
+    const LessonStepSeed(
+      id: 'step_ps_ar_1_1',
+      lessonId: 'lesson_ps_ar_1',
+      orderIndex: 0,
+      stepType: 'concept_card',
+      payload: {
+        'prompt': 'الكلمات المشتركة وصوت «ړ» في البشتو:',
+        'rule_key': 'ps_retroflex_ghwaram',
+        'lexeme_ids': ['lex_ps_spoken_peace', 'lex_ps_spoken_want', 'lex_ps_spoken_book'],
+      },
+    ),
+    const LessonStepSeed(
+      id: 'step_ps_ar_1_2',
+      lessonId: 'lesson_ps_ar_1',
+      orderIndex: 1,
+      stepType: 'word_bank',
+      payload: {
+        'prompt': 'كوّن جملة «مرحباً، أريد كتاباً» بالبشتو:',
+        'bank': ['غْوَاړَم', 'سَلَام', 'کِتَاب'],
+        'correct_order': ['سَلَام', 'کِتَاب', 'غْوَاړَم'],
+        'lexeme_ids': ['lex_ps_spoken_peace', 'lex_ps_spoken_book', 'lex_ps_spoken_want'],
       },
     ),
   ];
